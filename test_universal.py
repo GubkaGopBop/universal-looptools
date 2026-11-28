@@ -16,6 +16,7 @@ def load_fake():
     class MenuHook:
         def __init__(self): self.callbacks=[]
         def append(self,f): self.callbacks.append(f)
+        def prepend(self,f): self.callbacks.insert(0,f)
         def remove(self,f): self.callbacks.remove(f)
     for n in ('VIEW3D_MT_edit_mesh_context_menu','VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu'):
         setattr(bpytypes,n,MenuHook())
@@ -86,6 +87,54 @@ class UniversalTests(unittest.TestCase):
             ctx=NS(active_object=NS(type=typ,mode='OBJECT' if mode=='OBJECT' else 'EDIT'),mode=mode)
             self.assertEqual(self.addon.mode(ctx),expected)
         self.assertIsNone(self.addon.mode(NS(active_object=None)))
+    def test_native_context_menu_order_and_cleanup(self):
+        hooks = [getattr(self.bpy.types, n) for n in self.addon.CONTEXT_MENUS]
+        sentinel = lambda *_: None
+        for h in hooks: h.append(sentinel)
+        try:
+            self.addon.register(); self.addon.register()
+            for h in hooks: self.assertEqual(h.callbacks, [self.addon.context_menu, sentinel])
+            other = self.bpy.types.VIEW3D_MT_edit_lattice
+            self.assertEqual(other.callbacks, [self.addon.context_menu])
+            self.addon.unregister()
+            for h in hooks: self.assertEqual(h.callbacks, [sentinel])
+        finally:
+            self.addon.unregister()
+            for h in hooks: h.remove(sentinel)
+        self.clean()
+
+    def test_context_menu_routing_and_operator_order(self):
+        N = types.SimpleNamespace
+        class Layout:
+            def __init__(self): self.entries=[]
+            def operator(self, idname, **kw):
+                props=N(); self.entries.append((idname,kw,props)); return props
+            def menu(self, idname, **kw): self.entries.append((idname,kw))
+            def separator(self): self.entries.append('separator')
+        menu = self.addon.VIEW3D_MT_universal_looptools
+        for kind, ctxmode, expected in (
+            ('MESH','EDIT_MESH',['bridge','circle','curve','flatten','gstretch','bridge','relax','space']),
+            ('LATTICE','EDIT_LATTICE',['bridge','circle','curve','flatten','gstretch','loft','relax','space','straighten']),
+            ('CURVE','EDIT_CURVE',[]),('MESH','OBJECT',[])):
+            ctx=N(active_object=N(type=kind,mode='OBJECT' if ctxmode=='OBJECT' else 'EDIT'),mode=ctxmode)
+            ui=N(layout=Layout()); self.addon.context_menu(ui,ctx)
+            self.assertEqual(menu.poll(ctx),bool(expected))
+            self.assertEqual(ui.layout.entries, [(menu.bl_idname,{'text':'Universal LoopTools','translate':False}),'separator'] if expected else [])
+            ui=N(layout=Layout()); menu.draw(ui,ctx)
+            self.assertEqual([x[0] for x in ui.layout.entries],[kind.lower()+'.universal_looptools_'+n for n in expected])
+            self.assertEqual(ui.layout.operator_context,'INVOKE_DEFAULT')
+            if kind=='MESH' and expected:
+                self.assertFalse(ui.layout.entries[0][2].loft)
+                self.assertTrue(ui.layout.entries[5][2].loft)
+        self.assertFalse(menu.poll(N(active_object=None)))
+
+    def test_menu_registration_rollback(self):
+        hook = self.bpy.types.VIEW3D_MT_edit_lattice_context_menu
+        def fail(_): raise RuntimeError('menu failure')
+        hook.prepend=fail
+        with self.assertRaisesRegex(RuntimeError,'menu failure'): self.addon.register()
+        self.clean()
+
     def test_original_settings_isolation(self):
         sentinel=object(); self.bpy.types.WindowManager.looptools=sentinel
         self.addon.register(); self.addon.unregister()
@@ -94,7 +143,8 @@ class UniversalTests(unittest.TestCase):
         self.addon.register(); self.addon.mesh.looptools_cache['x']={}; self.bpy.app.handlers.undo_post[0](None)
         self.assertFalse(self.addon.mesh.looptools_cache)
     def test_manifest(self):
-        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.0.0')
+        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.0.1')
+        self.assertEqual(m['schema_version'],'1.0.0')
         self.assertEqual(m['license'],['SPDX:GPL-3.0-or-later'])
         self.assertEqual(m['blender_version_max'],'5.4.0')
     def test_mesh_translation_coverage(self):

@@ -2,7 +2,7 @@
 
 [English](README_EN.md) · [Русский](README_RU.md) · [Credits / Авторы](CREDITS.md) · [Changelog](CHANGELOG.md)
 
-**Mesh + Lattice · One panel / Одна панель · EN / RU**
+**Mesh + Lattice · One menu / Одно меню · EN / RU**
 
 Independent integration of original Mesh LoopTools 4.7.7 and Lattice LoopTools 2.5.0. / Независимое объединение оригинального Mesh LoopTools 4.7.7 и Lattice LoopTools 2.5.0.
 
@@ -13,7 +13,7 @@ Independent integration of original Mesh LoopTools 4.7.7 and Lattice LoopTools 2
 | Bridge · Loft · Gstretch | ✓ | ✓ |
 | Straighten | — | ✓ |
 
-**Install / Установка:** Preferences → Add-ons → Install from Disk → ZIP. Edit Mode → N → LoopTools.
+**Install / Установка:** Preferences → Add-ons → Install from Disk → ZIP. Edit Mode → Right-click / ПКМ → Universal LoopTools (or / или N → LoopTools).
 
 **Target / Целевой диапазон:** Blender 4.5.4 LTS – 5.3.x. Unified runtime verification pending / Объединённая версия ещё не проверена в Blender.
 

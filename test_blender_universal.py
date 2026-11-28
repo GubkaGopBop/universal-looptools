@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run in a fresh Blender process. No user scenes are opened or saved."""
 import importlib.util, math, sys
+from types import SimpleNamespace
 from pathlib import Path
 import bpy, bmesh
 import numpy as np
@@ -8,6 +9,31 @@ R=Path(__file__).parent
 spec=importlib.util.spec_from_file_location('ult_smoke',R/'__init__.py',submodule_search_locations=[str(R)])
 a=importlib.util.module_from_spec(spec);sys.modules[spec.name]=a;spec.loader.exec_module(a)
 a.register()
+
+# Verify menu dispatch with real Blender contexts, without requiring a GUI.
+def check_context_menu(kind):
+    cls = a.VIEW3D_MT_universal_looptools
+    assert getattr(bpy.types, cls.bl_idname) is cls
+    assert cls.poll(bpy.context)
+    class Layout:
+        def __init__(self): self.entries = []
+        def menu(self, idname, **kw): self.entries.append(idname)
+        def separator(self): pass
+        def operator(self, idname, **kw):
+            props = SimpleNamespace()
+            self.entries.append((idname, props))
+            return props
+    ui = SimpleNamespace(layout=Layout())
+    a.context_menu(ui, bpy.context)
+    assert ui.layout.entries == [cls.bl_idname]
+    ui = SimpleNamespace(layout=Layout())
+    cls.draw(ui, bpy.context)
+    assert len(ui.layout.entries) == (8 if kind == 'MESH' else 9)
+    assert all(idname.startswith(kind.lower()+'.universal_looptools_') for idname, _ in ui.layout.entries)
+    if kind == 'MESH':
+        assert ui.layout.entries[0][1].loft is False and ui.layout.entries[5][1].loft is True
+    print('PASS: native context menu routing for '+kind)
+
 
 def fixture(verts,edges):
     if bpy.context.object and bpy.context.object.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
@@ -31,7 +57,7 @@ try:
     assert bpy.ops.ed.undo_push(message='ULT initial state')=={'FINISHED'}
     ring=[(2*math.cos(i*math.tau/8),math.sin(i*math.tau/8),0) for i in range(8)]
     edge=[(i,(i+1)%8) for i in range(8)]
-    ob=fixture(ring,edge);before=points(ob);assert bpy.ops.ed.undo_push(message='ULT before Circle')=={'FINISHED'};op('circle',custom_radius=True,radius=1.)
+    ob=fixture(ring,edge);check_context_menu('MESH');before=points(ob);assert bpy.ops.ed.undo_push(message='ULT before Circle')=={'FINISHED'};op('circle',custom_radius=True,radius=1.)
     after=points(ob);assert not np.allclose(before,after);np.testing.assert_allclose(np.linalg.norm(after-after.mean(0),axis=1),1.,atol=2e-4)
     bpy.ops.ed.undo();ob=bpy.context.active_object;assert ob and ob.mode=='EDIT';np.testing.assert_allclose(points(ob),before,atol=1e-6)
     bpy.ops.ed.redo();ob=bpy.context.active_object;np.testing.assert_allclose(points(ob),after,atol=1e-6)
@@ -58,6 +84,7 @@ try:
     ob=bpy.data.objects.new('ULT lattice',data);bpy.context.collection.objects.link(ob);ob.select_set(True);bpy.context.view_layer.objects.active=ob;ob.scale=(2.,1.,3.)
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.lattice.select_all(action='SELECT')
     assert a.mode(bpy.context)=='LATTICE';assert a.VIEW3D_PT_universal_looptools.poll(bpy.context)
+    check_context_menu('LATTICE')
     assert bpy.ops.lattice.universal_looptools_circle.poll() and not bpy.ops.mesh.universal_looptools_circle.poll()
     assert bpy.ops.lattice.universal_looptools_circle('EXEC_DEFAULT',True,plane='Z')=={'FINISHED'}
     view=bpy.context.preferences.view;orig=(view.language,view.use_translate_interface,view.use_translate_tooltips)

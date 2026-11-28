@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "universal_looptools"
-version = "1.0.0"
+version = "1.0.1"
 name = "Universal LoopTools"
 tagline = "Shape Mesh and Lattice in one editing toolkit"
 maintainer = "Universal LoopTools contributors"

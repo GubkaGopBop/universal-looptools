@@ -264,17 +264,20 @@ def menu_draw(self,context):
 CLASSES=(*OPERATORS,LATTICE_MT_universal_looptools)
 MENUS=('VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu')
 
-def register():
+_registered_menus = []
+
+def register(menus=True):
     compat.check_api(bpy)
     registered=[]; appended=[]; translated=False
     try:
         bpy.app.translations.register(__name__, translations.CATALOG); translated=True
         for cls in CLASSES:
             bpy.utils.register_class(cls); registered.append(cls)
-        for name in MENUS:
+        for name in MENUS if menus else ():
             menu=getattr(bpy.types,name,None)
             if menu:
                 menu.append(menu_draw); appended.append(menu)
+        _registered_menus[:] = appended
     except Exception:
         # Avoid leaving half-registered operators after a failed enable.
         for menu in reversed(appended): menu.remove(menu_draw)
@@ -283,9 +286,9 @@ def register():
         raise
 
 def unregister():
-    for name in MENUS:
-        menu=getattr(bpy.types,name,None)
-        if menu: menu.remove(menu_draw)
+    for menu in reversed(_registered_menus):
+        menu.remove(menu_draw)
+    _registered_menus.clear()
     for cls in reversed(CLASSES): bpy.utils.unregister_class(cls)
     bpy.app.translations.unregister(__name__)
 
