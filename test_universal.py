@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Local tests of package integration; mocks are not a real Blender run."""
 import ast, importlib, importlib.util, math, sys, tomllib, types, unittest
+import numpy  # Keep NumPy loaded before patch.dict snapshots sys.modules.
 from pathlib import Path
 from unittest.mock import patch
 R = Path(__file__).parent
