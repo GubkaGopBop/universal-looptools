@@ -65,14 +65,14 @@ class UniversalTests(unittest.TestCase):
         for n in ('undo_post','redo_post','load_post'): self.assertFalse(getattr(self.bpy.app.handlers,n))
     def test_registration_cycle(self):
         for _ in range(2):
-            self.addon.register(); self.assertEqual(len(self.classes),20)
+            self.addon.register(); self.assertEqual(len(self.classes),19)
             self.assertEqual(len(self.bpy.app.translations.entries),2)
-            self.addon.register(); self.assertEqual(len(self.classes),20)
+            self.addon.register(); self.assertEqual(len(self.classes),19)
             self.addon.unregister();self.clean()
     def test_registration_rollback(self):
         reg=self.bpy.utils.register_class
         def fail(c):
-            if c is self.addon.VIEW3D_PT_universal_looptools: raise RuntimeError('simulated failure')
+            if c is self.addon.VIEW3D_MT_universal_looptools: raise RuntimeError('simulated failure')
             reg(c)
         self.bpy.utils.register_class=fail
         with self.assertRaisesRegex(RuntimeError,'simulated'): self.addon.register()
@@ -82,6 +82,18 @@ class UniversalTests(unittest.TestCase):
         self.assertEqual(len(ids),16);self.assertEqual(len(set(ids)),16)
         self.assertTrue(all('.universal_looptools_' in i for i in ids))
         self.assertTrue(all('UNDO' in c.bl_options and c.bl_description for c in (*self.addon.mesh.OPERATORS,*self.addon.lattice.OPERATORS)))
+
+    def test_context_menu_without_sidebar_panel(self):
+        self.addon.register()
+        self.assertFalse(any(issubclass(c, self.bpy.types.Panel) for c in self.classes))
+        self.assertIn(self.addon.VIEW3D_MT_universal_looptools, self.classes)
+    def test_lattice_invoke_uses_standard_redo(self):
+        calls = []
+        op = types.SimpleNamespace(execute=lambda context: calls.append(context) or {'FINISHED'})
+        context = object()
+        self.assertEqual(self.addon.lattice.LatticeToolBase.invoke(op, context, None), {'FINISHED'})
+        self.assertEqual(calls, [context])
+
     def test_mode_routing(self):
         NS=types.SimpleNamespace
         for typ,mode,expected in [('MESH','EDIT_MESH','MESH'),('LATTICE','EDIT_LATTICE','LATTICE'),('CURVE','EDIT_CURVE',None),('MESH','OBJECT',None)]:
@@ -144,7 +156,7 @@ class UniversalTests(unittest.TestCase):
         self.addon.register(); self.addon.mesh.looptools_cache['x']={}; self.bpy.app.handlers.undo_post[0](None)
         self.assertFalse(self.addon.mesh.looptools_cache)
     def test_manifest(self):
-        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.0.1')
+        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.0.2')
         self.assertEqual(m['schema_version'],'1.0.0')
         self.assertEqual(m['license'],['SPDX:GPL-3.0-or-later'])
         self.assertEqual(m['blender_version_max'],'5.4.0')

@@ -15,6 +15,9 @@ def check_context_menu(kind):
     cls = a.VIEW3D_MT_universal_looptools
     assert getattr(bpy.types, cls.bl_idname) is cls
     assert cls.poll(bpy.context)
+    hook = getattr(bpy.types, 'VIEW3D_MT_edit_'+kind.lower()+'_context_menu')
+    assert hook.draw._draw_funcs.count(a.context_menu) == 1
+    assert not hasattr(bpy.types, 'VIEW3D_PT_universal_looptools')
     class Layout:
         def __init__(self): self.entries = []
         def menu(self, idname, **kw): self.entries.append(idname)
@@ -41,7 +44,7 @@ def fixture(verts,edges):
     mesh=bpy.data.meshes.new('ULT test');mesh.from_pydata(verts,edges,[]);mesh.update()
     ob=bpy.data.objects.new('ULT test',mesh);bpy.context.collection.objects.link(ob);ob.select_set(True);bpy.context.view_layer.objects.active=ob
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='VERT');bpy.ops.mesh.select_all(action='SELECT')
-    assert a.mode(bpy.context)=='MESH';assert a.VIEW3D_PT_universal_looptools.poll(bpy.context)
+    assert a.mode(bpy.context)=='MESH';assert a.VIEW3D_MT_universal_looptools.poll(bpy.context)
     assert bpy.ops.mesh.universal_looptools_circle.poll() and not bpy.ops.lattice.universal_looptools_circle.poll()
     return ob
 
@@ -83,10 +86,10 @@ try:
     data=bpy.data.lattices.new('ULT lattice');data.points_u=5;data.points_v=5;data.points_w=3
     ob=bpy.data.objects.new('ULT lattice',data);bpy.context.collection.objects.link(ob);ob.select_set(True);bpy.context.view_layer.objects.active=ob;ob.scale=(2.,1.,3.)
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.lattice.select_all(action='SELECT')
-    assert a.mode(bpy.context)=='LATTICE';assert a.VIEW3D_PT_universal_looptools.poll(bpy.context)
+    assert a.mode(bpy.context)=='LATTICE';assert a.VIEW3D_MT_universal_looptools.poll(bpy.context)
     check_context_menu('LATTICE')
     assert bpy.ops.lattice.universal_looptools_circle.poll() and not bpy.ops.mesh.universal_looptools_circle.poll()
-    assert bpy.ops.lattice.universal_looptools_circle('EXEC_DEFAULT',True,plane='Z')=={'FINISHED'}
+    assert bpy.ops.lattice.universal_looptools_circle('INVOKE_DEFAULT',True,plane='Z')=={'FINISHED'}
     view=bpy.context.preferences.view;orig=(view.language,view.use_translate_interface,view.use_translate_tooltips)
     try:
         view.language='ru_RU'

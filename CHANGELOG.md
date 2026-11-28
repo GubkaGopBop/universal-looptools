@@ -1,5 +1,13 @@
 # Changelog / История изменений
 
+## 1.0.2 — interface audit / аудит интерфейса
+
+- No custom N-panel; native adaptive right-click submenu. / Без собственной N-панели; адаптивное штатное меню ПКМ.
+- Immediate Lattice execution and standard F9 settings. / Немедленный запуск Lattice и штатные настройки F9.
+- Hover tooltips instead of instructional text blocks. / Штатные Tooltips без текстовых блоков.
+- Added UI regression tests; CI installs the package built from the tested commit. / Регрессионные проверки UI; CI устанавливает пакет из проверяемого коммита.
+- Numerical modules unchanged. / Вычислительные модули не изменены.
+
 ## 1.0.1 — native context menu / штатное контекстное меню
 
 - One adaptive Universal LoopTools submenu at the top of Mesh and Lattice Edit Mode context menus. / Одно адаптивное подменю вверху меню ПКМ для Mesh и Lattice.

@@ -37,17 +37,12 @@ class LatticeToolBase:
         return bpy.app.translations.pgettext_tip(message)
 
     def invoke(self, context, event):
-        return context.window_manager.invoke_props_dialog(self, width=380)
+        return self.execute(context)
 
     def draw(self, context):
         layout = self.layout
         layout.use_property_split = True
         layout.use_property_decorate = False
-        obj = active_lattice(context)
-        if obj:
-            row = layout.row()
-            row.label(text='Selected')
-            row.label(text=str(sum(p.select for p in obj.data.points)), translate=False)
         # Keep the commonly used controls visible; advanced settings remain editable.
         advanced = {'group', 'strict_perimeter', 'interior', 'fit', 'angle'} if self.tool == 'CIRCLE' else set()
         def draw_option(parent, name):
@@ -73,17 +68,6 @@ class LatticeToolBase:
                 if name in advanced: draw_option(col, name)
             col.prop(self, 'protection')
             col.prop(self, 'strict_groups')
-        if self.tool == 'CIRCLE':
-            layout.label(text='Use 3 or more points per side.', icon='INFO')
-        if self.tool == 'GSTRETCH':
-            layout.label(text='Select one open row and an open guide.', icon='INFO')
-        if self.tool in ('BRIDGE', 'LOFT') or (self.tool == 'CURVE' and self.anchors):
-            layout.label(text='Select anchors; gaps move.', icon='INFO')
-            layout.label(text='Reveal hidden points (Alt-H).')
-        if obj and obj.data.use_outside:
-            layout.label(text='Outside: interior follows surface.', icon='INFO')
-        if obj and obj.data.shape_keys:
-            layout.label(text='Editing active shape key.', icon='INFO')
 
     def execute(self, context):
         obj=active_lattice(context)

@@ -4,10 +4,10 @@
 
 ## Quick start
 1. Download the Universal LoopTools ZIP. In Blender: Edit → Preferences → Add-ons → Install from Disk.
-2. Enable the extension. Select a Mesh or Lattice, enter Edit Mode and right-click in the viewport → **Universal LoopTools** (or open N → LoopTools).
-3. Select vertices/control points. Choose a tool. Hover to see Blender's native tooltip. Expand the small settings arrows on Mesh; Lattice opens a settings dialog. Press F9 to adjust the last operation.
+2. Enable the extension. Select a Mesh or Lattice, enter Edit Mode and right-click in the viewport → **Universal LoopTools**.
+3. Select vertices/control points. Choose a tool. Hover to see Blender's native tooltip. Press F9 to adjust the last operation.
 
-The submenu is at the top of the standard context menu and switches automatically between Mesh and Lattice. Mesh uses the original eight entries in the original order; Lattice also has Straighten. The sidebar panel remains available. English/Russian follow Blender's language, Interface and Tooltips preferences independently. Other languages fall back to English for untranslated strings. Disabling separate LoopTools add-ons is recommended to avoid duplicated menus; IDs and settings are isolated, but actual coexistence has not been tested.
+The submenu is at the top of the standard context menu and switches automatically between Mesh and Lattice. Mesh uses the original eight entries in the original order; Lattice also has Straighten. There is no custom sidebar panel. English/Russian follow Blender's language, Interface and Tooltips preferences independently. Other languages fall back to English for untranslated strings. Disabling separate LoopTools add-ons is recommended to avoid duplicated menus; IDs and settings are isolated, but actual coexistence has not been tested.
 
 | Tool | Mesh | Lattice |
 |---|---|---|

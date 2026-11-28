@@ -7,7 +7,7 @@ from . import lattice_engine as lattice
 from . import translations
 
 bl_info = {'name':'Universal LoopTools','author':'Bart Crouch, Vladimir Spivak (Mesh); Lattice LoopTools contributors',
-           'version':(1,0,1),'blender':(4,5,4),'location':'View3D > Edit Mode > Context Menu / Sidebar > LoopTools',
+           'version':(1,0,2),'blender':(4,5,4),'location':'View3D > Edit Mode > Context Menu > Universal LoopTools',
            'description':'Mesh and lattice editing tools','category':'Mesh'}
 
 
@@ -20,28 +20,6 @@ def mode(context):
     if obj.type == 'LATTICE' and context.mode == 'EDIT_LATTICE':
         return 'LATTICE'
     return None
-
-
-class VIEW3D_PT_universal_looptools(bpy.types.Panel):
-    bl_idname = 'VIEW3D_PT_universal_looptools'
-    bl_label = 'Universal LoopTools'
-    bl_space_type = 'VIEW_3D'
-    bl_region_type = 'UI'
-    bl_category = 'LoopTools'
-
-    @classmethod
-    def poll(cls, context):
-        return mode(context) is not None
-
-    def draw(self, context):
-        if mode(context) == 'MESH':
-            self.layout.label(text='Mesh', icon='MESH_DATA')
-            self.layout.operator_context = 'INVOKE_DEFAULT'
-            mesh.VIEW3D_PT_tools_looptools.draw(self, context)
-            self.layout.label(text='F9: adjust last operation', icon='INFO')
-        elif mode(context) == 'LATTICE':
-            self.layout.label(text='Lattice', icon='LATTICE_DATA')
-            lattice.LATTICE_PT_universal_looptools_internal.draw(self, context)
 
 
 class VIEW3D_MT_universal_looptools(bpy.types.Menu):
@@ -111,7 +89,7 @@ def register():
         _cleanup.append(lambda: delattr(bpy.types.WindowManager, 'universal_looptools_mesh'))
         lattice.register(menus=False)
         _cleanup.append(lattice.unregister)
-        for cls in (VIEW3D_PT_universal_looptools, VIEW3D_MT_universal_looptools):
+        for cls in (VIEW3D_MT_universal_looptools,):
             bpy.utils.register_class(cls)
             _cleanup.append(lambda cls=cls: bpy.utils.unregister_class(cls))
         for name in CONTEXT_MENUS:
