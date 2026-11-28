@@ -92,8 +92,8 @@ try:
         view.language='ru_RU'
         for iface,tip in ((True,True),(False,True),(True,False),(False,False)):
             view.use_translate_interface=iface;view.use_translate_tooltips=tip
-            label='Mesh';msg='Connect two loops with faces.'
-            print('Localization:', repr(bpy.app.translations.locale), iface, tip, repr(bpy.app.translations.pgettext_iface(label)), repr(bpy.app.translations.pgettext_tip(msg)), flush=True)
+            # Blender has its own translation for "Mesh"; use an add-on-specific label.
+            label='Bridge / Loft';msg='Connect two loops with faces.'
             assert bpy.app.translations.pgettext_iface(label)==(a.translations.RU[label] if iface else label)
             assert bpy.app.translations.pgettext_tip(msg)==(a.translations.RU[msg] if tip else msg)
     finally:view.language,view.use_translate_interface,view.use_translate_tooltips=orig
