@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "lattice_looptools"
+version = "2.5.0"
+name = "Lattice LoopTools"
+tagline = "Shape and redistribute lattice control points in Edit Mode"
+maintainer = "OpenAI"
+type = "add-on"
+tags = ["Modeling"]
+blender_version_min = "4.5.4"
+blender_version_max = "5.4.0"
+license = ["SPDX:GPL-3.0-or-later"]

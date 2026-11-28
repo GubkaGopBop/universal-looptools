@@ -1,0 +1,151 @@
+Blender 5.2.4 LTS
+	build date: 2026-11-10
+	build time: 01:34:34
+	build commit date: 2026-11-09
+	build commit time: 14:30
+	build hash: cd5dc428cce1
+	build branch: blender-v5.2-release
+	build platform: Windows
+	build type: Release
+	build c flags:  /W3 -Werror=implicit-function-declaration -Werror=return-type -Wno-tautological-compare -Wno-unknown-pragmas -Wno-char-subscripts -Wstrict-prototypes -Wmissing-prototypes -Wunused-parameter -Wundef -Wundef-prefix -Werror=unguarded-availability-new /DWIN32 /D_WINDOWS /MP /nologo /J /Gy /Gd /showFilenames -Wno-unused-command-line-argument -Wno-microsoft-enum-forward-reference /clang:-funsigned-char /clang:-fno-strict-aliasing /clang:-ffp-contract=off -march=x86-64-v2 
+	build c++ flags:  /W3 -Wno-tautological-compare -Wno-unknown-pragmas -Wno-char-subscripts -Wno-overloaded-virtual -Wno-sign-compare -Wno-invalid-offsetof -Wno-suggest-override -Wundef -Wundef-prefix -Wunused-parameter -Wmismatched-tags -Werror=unguarded-availability-new /DWIN32 /D_WINDOWS /EHsc  /Gy /MP /nologo /J /Gd /showFilenames /EHsc -Wno-unused-command-line-argument -Wno-microsoft-enum-forward-reference /clang:-funsigned-char /clang:-fno-strict-aliasing /clang:-ffp-contract=off -march=x86-64-v2 
+	build link flags: /MACHINE:X64  /SUBSYSTEM:CONSOLE /STACK:2097152 /ignore:4049 /ignore:4217 /ignore:4221
+	build system: CMake
+Info: Moved 120 lattice points
+Warning: Moved 3 points; 1 warning(s): Potential collapse or inversion in 4 cage cell(s). Reduce Influence or inspect the result.
+Info: Moved 123 lattice points
+Info: Moved 2 lattice points
+Info: Moved 4 lattice points
+Info: Moved 3 lattice points
+Info: Moved 3 lattice points
+Info: Moved 3 lattice points
+Info: Moved 3 lattice points
+Info: Moved 2 lattice points
+Info: Moved 5 lattice points
+Info: Moved 5 lattice points
+Info: Moved 100 lattice points
+Warning: Active shape key is locked. Unlock it before editing.
+Info: Moved 100 lattice points
+PASS: Gstretch mesh guide, modifier refresh, shape key lock and isolation
+PASS: all eight operators, selection, scale and Edit Mode persistence
+PASS: actual Blender 5.2.4 LTS operator registration, Circle Z, axis lock, Bridge and Edit Mode persistence
+PASS: re-registration
+Blender 5.2.4 LTS (hash cd5dc428cce1 built 2026-11-10 01:34:34)
+
+Blender quit
+Before Circle: active=('LLT undo lattice', 'LATTICE', 'EDIT'), context.mode=EDIT_LATTICE
+Info: Moved 24 lattice points
+After Circle: active=('LLT undo lattice', 'LATTICE', 'EDIT'), context.mode=EDIT_LATTICE
+After Undo: active=('LLT undo lattice', 'LATTICE', 'EDIT'), context.mode=EDIT_LATTICE
+After Redo: active=('LLT undo lattice', 'LATTICE', 'EDIT'), context.mode=EDIT_LATTICE
+PASS: operator Undo/Redo with selection and scale in actual Blender 5.2.4 LTS
+Blender 5.2.4 LTS (hash cd5dc428cce1 built 2026-11-10 01:34:34)
+
+Blender quit
+test_ambiguous_rows (test_geometry.GeometryTests.test_ambiguous_rows) ... ok
+test_bridge_multiple (test_geometry.GeometryTests.test_bridge_multiple) ... ok
+test_bridge_sections (test_geometry.GeometryTests.test_bridge_sections) ... ok
+test_circle_all_axes (test_geometry.GeometryTests.test_circle_all_axes) ... ok
+test_circle_auto (test_geometry.GeometryTests.test_circle_auto) ... ok
+test_circle_coincident (test_geometry.GeometryTests.test_circle_coincident) ... ok
+test_circle_collinear (test_geometry.GeometryTests.test_circle_collinear) ... ok
+test_circle_fit_modes (test_geometry.GeometryTests.test_circle_fit_modes) ... ok
+test_circle_flatten_warped (test_geometry.GeometryTests.test_circle_flatten_warped) ... ok
+test_circle_near_line (test_geometry.GeometryTests.test_circle_near_line) ... ok
+test_circle_noop_2x2 (test_geometry.GeometryTests.test_circle_noop_2x2) ... ok
+test_circle_only_selected (test_geometry.GeometryTests.test_circle_only_selected) ... ok
+test_circle_partial_sections (test_geometry.GeometryTests.test_circle_partial_sections) ... ok
+test_circle_perimeter_only (test_geometry.GeometryTests.test_circle_perimeter_only) ... ok
+test_circle_uniform_angles (test_geometry.GeometryTests.test_circle_uniform_angles) ... ok
+test_curve_closed (test_geometry.GeometryTests.test_curve_closed) ... ok
+test_curve_open (test_geometry.GeometryTests.test_curve_open) ... ok
+test_disjoint_selection (test_geometry.GeometryTests.test_disjoint_selection) ... ok
+test_flatten (test_geometry.GeometryTests.test_flatten) ... ok
+test_flatten_two (test_geometry.GeometryTests.test_flatten_two) ... ok
+test_invalid_coordinates (test_geometry.GeometryTests.test_invalid_coordinates) ... ok
+test_loft_curve_anchor (test_geometry.GeometryTests.test_loft_curve_anchor) ... ok
+test_no_selection (test_geometry.GeometryTests.test_no_selection) ... ok
+test_outside_circle (test_geometry.GeometryTests.test_outside_circle) ... ok
+test_outside_gap (test_geometry.GeometryTests.test_outside_gap) ... ok
+test_random_finite (test_geometry.GeometryTests.test_random_finite) ... ok
+test_relax (test_geometry.GeometryTests.test_relax) ... ok
+test_relax_grid (test_geometry.GeometryTests.test_relax_grid) ... ok
+test_space_duplicate (test_geometry.GeometryTests.test_space_duplicate) ... ok
+test_space_open (test_geometry.GeometryTests.test_space_open) ... ok
+test_space_skip_bad_row (test_geometry.GeometryTests.test_space_skip_bad_row) ... ok
+test_straighten (test_geometry.GeometryTests.test_straighten) ... ok
+test_affine_tools (test_transform.ScaleTests.test_affine_tools) ... ok
+test_all_locks_and_zero_influence (test_transform.ScaleTests.test_all_locks_and_zero_influence) ... ok
+test_already_flat_no_updates (test_transform.ScaleTests.test_already_flat_no_updates) ... ok
+test_anchors_and_unselected_unchanged (test_transform.ScaleTests.test_anchors_and_unselected_unchanged) ... ok
+test_applied_scale_equivalence (test_transform.ScaleTests.test_applied_scale_equivalence) ... ok
+test_auto_shear (test_transform.ScaleTests.test_auto_shear) ... ok
+test_best_fit_with_scale (test_transform.ScaleTests.test_best_fit_with_scale) ... ok
+test_flatten_metric (test_transform.ScaleTests.test_flatten_metric) ... ok
+test_invalid_transform (test_transform.ScaleTests.test_invalid_transform) ... ok
+test_large (test_transform.ScaleTests.test_large) ... ok
+test_local (test_transform.ScaleTests.test_local) ... ok
+test_local_lock (test_transform.ScaleTests.test_local_lock) ... ok
+test_negative (test_transform.ScaleTests.test_negative) ... ok
+test_nonuniform_xyz (test_transform.ScaleTests.test_nonuniform_xyz) ... ok
+test_parent_transform (test_transform.ScaleTests.test_parent_transform) ... ok
+test_rotation (test_transform.ScaleTests.test_rotation) ... ok
+test_scale_lock (test_transform.ScaleTests.test_scale_lock) ... ok
+test_shear (test_transform.ScaleTests.test_shear) ... ok
+test_space_metric (test_transform.ScaleTests.test_space_metric) ... ok
+test_straighten_projection (test_transform.ScaleTests.test_straighten_projection) ... ok
+test_tiny (test_transform.ScaleTests.test_tiny) ... ok
+test_uniform (test_transform.ScaleTests.test_uniform) ... ok
+test_world (test_transform.ScaleTests.test_world) ... ok
+test_world_lock (test_transform.ScaleTests.test_world_lock) ... ok
+test_zero_and_near_singular (test_transform.ScaleTests.test_zero_and_near_singular) ... ok
+test_zero_local_allowed (test_transform.ScaleTests.test_zero_local_allowed) ... ok
+test_distant_bridge_rows (test_regressions.RegressionTests.test_distant_bridge_rows) ... ok
+test_distant_rows (test_regressions.RegressionTests.test_distant_rows) ... ok
+test_distant_sections (test_regressions.RegressionTests.test_distant_sections) ... ok
+test_extreme_gap_coordinates (test_regressions.RegressionTests.test_extreme_gap_coordinates) ... ok
+test_flatten_distant_groups (test_regressions.RegressionTests.test_flatten_distant_groups) ... ok
+test_incomplete_border (test_regressions.RegressionTests.test_incomplete_border) ... ok
+test_iterator_selection (test_regressions.RegressionTests.test_iterator_selection) ... ok
+test_noop_no_protection (test_regressions.RegressionTests.test_noop_no_protection) ... ok
+test_outside_integration (test_regressions.RegressionTests.test_outside_integration) ... ok
+test_outside_interpolation (test_regressions.RegressionTests.test_outside_interpolation) ... ok
+test_outside_noop (test_regressions.RegressionTests.test_outside_noop) ... ok
+test_periodic_curve_large_stride (test_regressions.RegressionTests.test_periodic_curve_large_stride) ... ok
+test_protection_modes (test_regressions.RegressionTests.test_protection_modes) ... ok
+test_safety_2d_and_line (test_regressions.RegressionTests.test_safety_2d_and_line) ... ok
+test_safety_cube (test_regressions.RegressionTests.test_safety_cube) ... ok
+test_strict_groups (test_regressions.RegressionTests.test_strict_groups) ... ok
+test_tiny_section_next_to_large (test_regressions.RegressionTests.test_tiny_section_next_to_large) ... ok
+test_wrong_lock_count (test_regressions.RegressionTests.test_wrong_lock_count) ... ok
+test_manifest_matches_runtime (test_compatibility.CompatibilityTests.test_manifest_matches_runtime) ... ok
+test_missing_rna (test_compatibility.CompatibilityTests.test_missing_rna) ... ok
+test_readonly_rna (test_compatibility.CompatibilityTests.test_readonly_rna) ... ok
+test_supported_versions (test_compatibility.CompatibilityTests.test_supported_versions) ... ok
+test_unsupported_versions (test_compatibility.CompatibilityTests.test_unsupported_versions) ... ok
+test_budget (test_advanced.BoundaryTests.test_budget) ... ok
+test_coplanar (test_advanced.BoundaryTests.test_coplanar) ... ok
+test_deep_modes (test_advanced.BoundaryTests.test_deep_modes) ... ok
+test_new_contact_and_existing (test_advanced.BoundaryTests.test_new_contact_and_existing) ... ok
+test_noncoplanar (test_advanced.BoundaryTests.test_noncoplanar) ... ok
+test_translation_no_contact (test_advanced.BoundaryTests.test_translation_no_contact) ... ok
+test_triangles_count (test_advanced.BoundaryTests.test_triangles_count) ... ok
+test_branched_closed_disconnected_guides (test_advanced.GuideTests.test_branched_closed_disconnected_guides) ... ok
+test_duplicate_and_zero_guide (test_advanced.GuideTests.test_duplicate_and_zero_guide) ... ok
+test_even (test_advanced.GuideTests.test_even) ... ok
+test_ordered_chain (test_advanced.GuideTests.test_ordered_chain) ... ok
+test_project (test_advanced.GuideTests.test_project) ... ok
+test_reject_multi_and_closed_selection (test_advanced.GuideTests.test_reject_multi_and_closed_selection) ... ok
+test_reverse (test_advanced.GuideTests.test_reverse) ... ok
+test_scale_and_locks (test_advanced.GuideTests.test_scale_and_locks) ... ok
+test_spread (test_advanced.GuideTests.test_spread) ... ok
+test_two_points_and_unselected_preserved (test_advanced.GuideTests.test_two_points_and_unselected_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 98 tests in 0.573s
+
+OK
+Blender 5.2.4 LTS (hash cd5dc428cce1 built 2026-11-10 01:34:34)
+
+Blender quit
+Result code: 0 
