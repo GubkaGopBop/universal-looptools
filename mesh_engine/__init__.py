@@ -49,23 +49,7 @@ looptools_cache = {}
 
 
 def get_strokes(self, context):
-    looptools =  context.window_manager.looptools
-    if looptools.gstretch_use_guide == "Annotation":
-        try:
-            strokes = bpy.data.grease_pencils[0].layers.active.active_frame.strokes
-            return True
-        except:
-            self.report({'WARNING'}, "active Annotation strokes not found")
-            return False
-    if looptools.gstretch_use_guide == "GPencil" and not looptools.gstretch_guide == None:
-        try:
-            strokes = looptools.gstretch_guide.data.layers.active.active_frame.strokes
-            return True
-        except:
-            self.report({'WARNING'}, "active GPencil strokes not found")
-            return False
-    else:
-        return False
+    return bool(gstretch_get_strokes(self, context))
 
 # force a full recalculation next time
 def cache_delete(tool):
@@ -845,8 +829,8 @@ def move_verts(object, bm, mapping, move, lock, influence):
 
 # load custom tool settings
 def settings_load(self):
-    lt = bpy.context.window_manager.looptools
-    tool = self.name.split()[0].lower()
+    lt = bpy.context.window_manager.universal_looptools_mesh
+    tool = self.bl_idname.rsplit("_", 1)[-1]
     keys = self.as_keywords().keys()
     for key in keys:
         setattr(self, key, getattr(lt, tool + "_" + key))
@@ -854,8 +838,8 @@ def settings_load(self):
 
 # store custom tool settings
 def settings_write(self):
-    lt = bpy.context.window_manager.looptools
-    tool = self.name.split()[0].lower()
+    lt = bpy.context.window_manager.universal_looptools_mesh
+    tool = self.bl_idname.rsplit("_", 1)[-1]
     keys = self.as_keywords().keys()
     for key in keys:
         setattr(lt, tool + "_" + key, getattr(self, key))
@@ -2769,7 +2753,7 @@ conversion_distance, conversion_max, conversion_min, conversion_vertices):
                     to_cover = limit - distance + (limit * iteration)
                     new_loc = prev_point.co + to_cover * \
                         (point.co - prev_point.co).normalized()
-                    stroke_verts[-1][1].append(bm_mod.verts.new(mat_world * new_loc))
+                    stroke_verts[-1][1].append(bm_mod.verts.new(mat_world @ new_loc))
                     new_distance -= limit
                     iteration += 1
                 distance = new_distance
@@ -2815,31 +2799,8 @@ conversion_distance, conversion_max, conversion_min, conversion_vertices):
 
 # erases the grease pencil stroke
 def gstretch_erase_stroke(stroke, context):
-    # change 3d coordinate into a stroke-point
-    def sp(loc, context):
-        lib = {'name': "",
-            'pen_flip': False,
-            'is_start': False,
-            'location': (0, 0, 0),
-            'mouse': (
-                view3d_utils.location_3d_to_region_2d(
-                context.region, context.space_data.region_3d, loc)
-                ),
-            'pressure': 1,
-            'size': 0,
-            'time': 0}
-        return(lib)
-
-    if type(stroke) != bpy.types.GPencilStroke:
-        # fake stroke, there is nothing to delete
-        return
-
-    erase_stroke = [sp(p.co, context) for p in stroke.points]
-    if erase_stroke:
-        erase_stroke[0]['is_start'] = True
-    #bpy.ops.gpencil.draw(mode='ERASER', stroke=erase_stroke)
-    bpy.ops.gpencil.data_unlink()
-
+    # Deliberately read-only: guide data must survive Mesh Undo/Redo.
+    return None
 
 
 # get point on stroke, given by relative distance (0.0 - 1.0)
@@ -2885,24 +2846,10 @@ def gstretch_get_fake_strokes(object, bm_mod, loops):
 
 # get strokes
 def gstretch_get_strokes(self, context):
-    looptools =  context.window_manager.looptools
-    gp = get_strokes(self, context)
-    if not gp:
-        return(None)
-    if looptools.gstretch_use_guide == "Annotation":
-        layer = bpy.data.grease_pencils[0].layers.active
-    if looptools.gstretch_use_guide == "GPencil" and not looptools.gstretch_guide == None:
-        layer = looptools.gstretch_guide.data.layers.active
-    if not layer:
-        return(None)
-    frame = layer.active_frame
-    if not frame:
-        return(None)
-    strokes = frame.strokes
-    if len(strokes) < 1:
-        return(None)
-
-    return(strokes)
+    """Read the selected guide only; adapt modern drawing API to upstream strokes."""
+    from .stroke_adapter import read_strokes
+    lt = context.window_manager.universal_looptools_mesh
+    return [gstretch_fake_stroke(points) for points in read_strokes(context, lt.gstretch_use_guide, lt.gstretch_guide)]
 
 # returns a list with loop-stroke pairs
 def gstretch_match_loops_strokes(loops, strokes, object, bm_mod):
@@ -3031,7 +2978,7 @@ def gstretch_update_max(self, context):
             self.conversion_max = self.conversion_min
     # called from toolbar
     else:
-        lt = context.window_manager.looptools
+        lt = context.window_manager.universal_looptools_mesh
         if lt.gstretch_conversion_min > lt.gstretch_conversion_max:
             lt.gstretch_conversion_max = lt.gstretch_conversion_min
 
@@ -3044,7 +2991,7 @@ def gstretch_update_min(self, context):
             self.conversion_min = self.conversion_max
     # called from toolbar
     else:
-        lt = context.window_manager.looptools
+        lt = context.window_manager.universal_looptools_mesh
         if lt.gstretch_conversion_max < lt.gstretch_conversion_min:
             lt.gstretch_conversion_min = lt.gstretch_conversion_max
 
@@ -3234,10 +3181,14 @@ splines):
 # ########################################
 
 # bridge operator
-class Bridge(Operator):
-    bl_idname = 'mesh.looptools_bridge'
+class MESH_OT_universal_looptools_bridge(Operator):
+    bl_idname = 'mesh.universal_looptools_bridge'
     bl_label = "Bridge / Loft"
-    bl_description = "Bridge two, or loft several, loops of vertices"
+    bl_description = "Connect two loops with faces."
+
+    @classmethod
+    def description(cls, context, properties):
+        return bpy.app.translations.pgettext_tip("Connect several loops with faces." if properties.loft else cls.bl_description)
     bl_options = {'REGISTER', 'UNDO'}
 
     cubic_strength: FloatProperty(
@@ -3343,7 +3294,7 @@ class Bridge(Operator):
 
     def invoke(self, context, event):
         # load custom settings
-        context.window_manager.looptools.bridge_loft = self.loft
+        context.window_manager.universal_looptools_mesh.bridge_loft = self.loft
         settings_load(self)
         return self.execute(context)
 
@@ -3425,8 +3376,8 @@ class Bridge(Operator):
 
 
 # circle operator
-class Circle(Operator):
-    bl_idname = "mesh.looptools_circle"
+class MESH_OT_universal_looptools_circle(Operator):
+    bl_idname = "mesh.universal_looptools_circle"
     bl_label = "Circle"
     bl_description = "Move selected vertices into a circle shape"
     bl_options = {'REGISTER', 'UNDO'}
@@ -3607,8 +3558,8 @@ class Circle(Operator):
 
 
 # curve operator
-class Curve(Operator):
-    bl_idname = "mesh.looptools_curve"
+class MESH_OT_universal_looptools_curve(Operator):
+    bl_idname = "mesh.universal_looptools_curve"
     bl_label = "Curve"
     bl_description = "Turn a loop into a smooth curve"
     bl_options = {'REGISTER', 'UNDO'}
@@ -3751,8 +3702,8 @@ class Curve(Operator):
 
 
 # flatten operator
-class Flatten(Operator):
-    bl_idname = "mesh.looptools_flatten"
+class MESH_OT_universal_looptools_flatten(Operator):
+    bl_idname = "mesh.universal_looptools_flatten"
     bl_label = "Flatten"
     bl_description = "Flatten vertices on a best-fitting plane"
     bl_options = {'REGISTER', 'UNDO'}
@@ -3872,45 +3823,8 @@ class Flatten(Operator):
         return{'FINISHED'}
 
 
-# Annotation operator
-class RemoveAnnotation(Operator):
-    bl_idname = "remove.annotation"
-    bl_label = "Remove Annotation"
-    bl_description = "Remove all Annotation Strokes"
-    bl_options = {'REGISTER', 'UNDO'}
-
-    def execute(self, context):
-
-        try:
-            bpy.data.grease_pencils[0].layers.active.clear()
-        except:
-            self.report({'INFO'}, "No Annotation data to Unlink")
-            return {'CANCELLED'}
-
-        return{'FINISHED'}
-
-# GPencil operator
-class RemoveGPencil(Operator):
-    bl_idname = "remove.gp"
-    bl_label = "Remove GPencil"
-    bl_description = "Remove all GPencil Strokes"
-    bl_options = {'REGISTER', 'UNDO'}
-
-    def execute(self, context):
-
-        try:
-            looptools =  context.window_manager.looptools
-            looptools.gstretch_guide.data.layers.data.clear()
-            looptools.gstretch_guide.data.update_tag()
-        except:
-            self.report({'INFO'}, "No GPencil data to Unlink")
-            return {'CANCELLED'}
-
-        return{'FINISHED'}
-
-
-class GStretch(Operator):
-    bl_idname = "mesh.looptools_gstretch"
+class MESH_OT_universal_looptools_gstretch(Operator):
+    bl_idname = "mesh.universal_looptools_gstretch"
     bl_label = "Gstretch"
     bl_description = "Stretch selected vertices to active stroke"
     bl_options = {'REGISTER', 'UNDO'}
@@ -3966,12 +3880,6 @@ class GStretch(Operator):
         min=3,
         soft_max=500
         )
-    delete_strokes: BoolProperty(
-        name="Delete strokes",
-        description="Remove strokes if they have been used."
-                    "WARNING: DOES NOT SUPPORT UNDO",
-        default=False
-        )
     influence: FloatProperty(
         name="Influence",
         description="Force of the tool",
@@ -4015,7 +3923,7 @@ class GStretch(Operator):
         return(ob and ob.type == 'MESH' and context.mode == 'EDIT_MESH')
 
     def draw(self, context):
-        looptools =  context.window_manager.looptools
+        looptools =  context.window_manager.universal_looptools_mesh
         layout = self.layout
         col = layout.column()
 
@@ -4050,10 +3958,7 @@ class GStretch(Operator):
             row.prop(self, "lock_z", text="Z", icon='UNLOCKED')
         col_move.prop(self, "influence")
         col.separator()
-        if looptools.gstretch_use_guide == "Annotation":
-            col.operator("remove.annotation", text="Delete annotation strokes")
-        if looptools.gstretch_use_guide == "GPencil":
-            col.operator("remove.gp", text="Delete GPencil strokes")
+
 
     def invoke(self, context, event):
         # flush cached strokes
@@ -4064,10 +3969,21 @@ class GStretch(Operator):
         return self.execute(context)
 
     def execute(self, context):
+        # Guide mode is explicit; never silently straighten if a guide is missing.
+        lt = context.window_manager.universal_looptools_mesh
+        if lt.gstretch_use_guide != "None":
+            try:
+                if not gstretch_get_strokes(self, context):
+                    raise ValueError("No valid open strokes in the active guide.")
+            except (ValueError, AttributeError, RuntimeError) as exc:
+                self.report({'WARNING'}, str(exc))
+                return {'CANCELLED'}
         # initialise
         object, bm = initialise()
         settings_write(self)
 
+        # Re-read explicit guide on every run; avoid a stale stroke after a guide change.
+        cache_delete("Gstretch")
         # check cache to see if we can save time
         cached, safe_strokes, loops, derived, mapping = cache_read("Gstretch",
             object, bm, False, False)
@@ -4142,22 +4058,6 @@ class GStretch(Operator):
             for (loop, stroke) in ls_pairs:
                 move.append(gstretch_calculate_verts(loop, stroke, object,
                     bm_mod, self.method))
-                if self.delete_strokes:
-                    if type(stroke) != bpy.types.GPencilStroke:
-                        # in case of cached fake stroke, get the real one
-                        if get_strokes(self, context):
-                            strokes = gstretch_get_strokes(self, context)
-                            if loops and strokes:
-                                ls_pairs = gstretch_match_loops_strokes(loops,
-                                    strokes, object, bm_mod)
-                                ls_pairs = gstretch_align_pairs(ls_pairs,
-                                    object, bm_mod, self.method)
-                                for (l, s) in ls_pairs:
-                                    if l == loop:
-                                        stroke = s
-                                        break
-                    gstretch_erase_stroke(stroke, context)
-
         # move vertices to new locations
         if self.lock_x or self.lock_y or self.lock_z:
             lock = [self.lock_x, self.lock_y, self.lock_z]
@@ -4167,7 +4067,7 @@ class GStretch(Operator):
         move_verts(object, bm, mapping, move, lock, self.influence)
 
         # cleaning up
-        if derived:
+        if bm_mod is not bm:
             bm_mod.free()
         terminate()
 
@@ -4175,8 +4075,8 @@ class GStretch(Operator):
 
 
 # relax operator
-class Relax(Operator):
-    bl_idname = "mesh.looptools_relax"
+class MESH_OT_universal_looptools_relax(Operator):
+    bl_idname = "mesh.universal_looptools_relax"
     bl_label = "Relax"
     bl_description = "Relax the loop, so it is smoother"
     bl_options = {'REGISTER', 'UNDO'}
@@ -4273,8 +4173,8 @@ class Relax(Operator):
 
 
 # space operator
-class Space(Operator):
-    bl_idname = "mesh.looptools_space"
+class MESH_OT_universal_looptools_space(Operator):
+    bl_idname = "mesh.universal_looptools_space"
     bl_label = "Space"
     bl_description = "Space the vertices in a regular distribution on the loop"
     bl_options = {'REGISTER', 'UNDO'}
@@ -4411,14 +4311,14 @@ class VIEW3D_MT_edit_mesh_looptools(Menu):
     def draw(self, context):
         layout = self.layout
 
-        layout.operator("mesh.looptools_bridge", text="Bridge").loft = False
-        layout.operator("mesh.looptools_circle")
-        layout.operator("mesh.looptools_curve")
-        layout.operator("mesh.looptools_flatten")
-        layout.operator("mesh.looptools_gstretch")
-        layout.operator("mesh.looptools_bridge", text="Loft").loft = True
-        layout.operator("mesh.looptools_relax")
-        layout.operator("mesh.looptools_space")
+        layout.operator("mesh.universal_looptools_bridge", text="Bridge").loft = False
+        layout.operator("mesh.universal_looptools_circle")
+        layout.operator("mesh.universal_looptools_curve")
+        layout.operator("mesh.universal_looptools_flatten")
+        layout.operator("mesh.universal_looptools_gstretch")
+        layout.operator("mesh.universal_looptools_bridge", text="Loft").loft = True
+        layout.operator("mesh.universal_looptools_relax")
+        layout.operator("mesh.universal_looptools_space")
 
 
 # panel containing all tools
@@ -4433,51 +4333,17 @@ class VIEW3D_PT_tools_looptools(Panel):
     def draw(self, context):
         layout = self.layout
         col = layout.column(align=True)
-        lt = context.window_manager.looptools
+        lt = context.window_manager.universal_looptools_mesh
 
-        # bridge - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_bridge:
-            split.prop(lt, "display_bridge", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_bridge", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_bridge", text="Bridge").loft = False
-        # bridge - settings
-        if lt.display_bridge:
-            box = col.column(align=True).box().column()
-            # box.prop(self, "mode")
-
-            # top row
-            col_top = box.column(align=True)
-            row = col_top.row(align=True)
-            col_left = row.column(align=True)
-            col_right = row.column(align=True)
-            col_right.active = lt.bridge_segments != 1
-            col_left.prop(lt, "bridge_segments")
-            col_right.prop(lt, "bridge_min_width", text="")
-            # bottom row
-            bottom_left = col_left.row()
-            bottom_left.active = lt.bridge_segments != 1
-            bottom_left.prop(lt, "bridge_interpolation", text="")
-            bottom_right = col_right.row()
-            bottom_right.active = lt.bridge_interpolation == 'cubic'
-            bottom_right.prop(lt, "bridge_cubic_strength")
-            # boolean properties
-            col_top.prop(lt, "bridge_remove_faces")
-
-            # override properties
-            col_top.separator()
-            row = box.row(align=True)
-            row.prop(lt, "bridge_twist")
-            row.prop(lt, "bridge_reverse")
-
+        col = layout.column(align=True)
+        col.label(text="Shape")
         # circle - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_circle:
             split.prop(lt, "display_circle", text="", icon='DOWNARROW_HLT')
         else:
             split.prop(lt, "display_circle", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_circle")
+        split.operator("mesh.universal_looptools_circle")
         # circle - settings
         if lt.display_circle:
             box = col.column(align=True).box().column()
@@ -4508,14 +4374,13 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "circle_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "circle_influence")
-
         # curve - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_curve:
             split.prop(lt, "display_curve", text="", icon='DOWNARROW_HLT')
         else:
             split.prop(lt, "display_curve", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_curve")
+        split.operator("mesh.universal_looptools_curve")
         # curve - settings
         if lt.display_curve:
             box = col.column(align=True).box().column()
@@ -4540,14 +4405,13 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "curve_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "curve_influence")
-
         # flatten - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_flatten:
             split.prop(lt, "display_flatten", text="", icon='DOWNARROW_HLT')
         else:
             split.prop(lt, "display_flatten", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_flatten")
+        split.operator("mesh.universal_looptools_flatten")
         # flatten - settings
         if lt.display_flatten:
             box = col.column(align=True).box().column()
@@ -4570,14 +4434,133 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "flatten_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "flatten_influence")
+        col = layout.column(align=True)
+        col.label(text="Spacing")
+        # relax - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_relax:
+            split.prop(lt, "display_relax", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_relax", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_relax")
+        # relax - settings
+        if lt.display_relax:
+            box = col.column(align=True).box().column()
+            box.prop(lt, "relax_interpolation")
+            box.prop(lt, "relax_input")
+            box.prop(lt, "relax_iterations")
+            box.prop(lt, "relax_regular")
+        # space - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_space:
+            split.prop(lt, "display_space", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_space", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_space")
+        # space - settings
+        if lt.display_space:
+            box = col.column(align=True).box().column()
+            box.prop(lt, "space_interpolation")
+            box.prop(lt, "space_input")
+            box.separator()
 
+            col_move = box.column(align=True)
+            row = col_move.row(align=True)
+            if lt.space_lock_x:
+                row.prop(lt, "space_lock_x", text="X", icon='LOCKED')
+            else:
+                row.prop(lt, "space_lock_x", text="X", icon='UNLOCKED')
+            if lt.space_lock_y:
+                row.prop(lt, "space_lock_y", text="Y", icon='LOCKED')
+            else:
+                row.prop(lt, "space_lock_y", text="Y", icon='UNLOCKED')
+            if lt.space_lock_z:
+                row.prop(lt, "space_lock_z", text="Z", icon='LOCKED')
+            else:
+                row.prop(lt, "space_lock_z", text="Z", icon='UNLOCKED')
+            col_move.prop(lt, "space_influence")
+        col = layout.column(align=True)
+        col.label(text="Between anchors")
+        # bridge - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_bridge:
+            split.prop(lt, "display_bridge", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_bridge", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_bridge", text="Bridge").loft = False
+        # bridge - settings
+        if lt.display_bridge:
+            box = col.column(align=True).box().column()
+            # box.prop(self, "mode")
+
+            # top row
+            col_top = box.column(align=True)
+            row = col_top.row(align=True)
+            col_left = row.column(align=True)
+            col_right = row.column(align=True)
+            col_right.active = lt.bridge_segments != 1
+            col_left.prop(lt, "bridge_segments")
+            col_right.prop(lt, "bridge_min_width", text="")
+            # bottom row
+            bottom_left = col_left.row()
+            bottom_left.active = lt.bridge_segments != 1
+            bottom_left.prop(lt, "bridge_interpolation", text="")
+            bottom_right = col_right.row()
+            bottom_right.active = lt.bridge_interpolation == 'cubic'
+            bottom_right.prop(lt, "bridge_cubic_strength")
+            # boolean properties
+            col_top.prop(lt, "bridge_remove_faces")
+
+            # override properties
+            col_top.separator()
+            row = box.row(align=True)
+            row.prop(lt, "bridge_twist")
+            row.prop(lt, "bridge_reverse")
+        # loft - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_loft:
+            split.prop(lt, "display_loft", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_loft", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_bridge", text="Loft").loft = True
+        # loft - settings
+        if lt.display_loft:
+            box = col.column(align=True).box().column()
+            # box.prop(self, "mode")
+
+            # top row
+            col_top = box.column(align=True)
+            row = col_top.row(align=True)
+            col_left = row.column(align=True)
+            col_right = row.column(align=True)
+            col_right.active = lt.bridge_segments != 1
+            col_left.prop(lt, "bridge_segments")
+            col_right.prop(lt, "bridge_min_width", text="")
+            # bottom row
+            bottom_left = col_left.row()
+            bottom_left.active = lt.bridge_segments != 1
+            bottom_left.prop(lt, "bridge_interpolation", text="")
+            bottom_right = col_right.row()
+            bottom_right.active = lt.bridge_interpolation == 'cubic'
+            bottom_right.prop(lt, "bridge_cubic_strength")
+            # boolean properties
+            col_top.prop(lt, "bridge_remove_faces")
+            col_top.prop(lt, "bridge_loft_loop")
+
+            # override properties
+            col_top.separator()
+            row = box.row(align=True)
+            row.prop(lt, "bridge_twist")
+            row.prop(lt, "bridge_reverse")
+        col = layout.column(align=True)
+        col.label(text="Guide tools")
         # gstretch - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_gstretch:
             split.prop(lt, "display_gstretch", text="", icon='DOWNARROW_HLT')
         else:
             split.prop(lt, "display_gstretch", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_gstretch")
+        split.operator("mesh.universal_looptools_gstretch")
         # gstretch settings
         if lt.display_gstretch:
             box = col.column(align=True).box().column()
@@ -4613,99 +4596,13 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "gstretch_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "gstretch_influence")
-            if lt.gstretch_use_guide == "Annotation":
-                box.operator("remove.annotation", text="Delete Annotation Strokes")
-            if lt.gstretch_use_guide == "GPencil":
-                box.operator("remove.gp", text="Delete GPencil Strokes")
-
-        # loft - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_loft:
-            split.prop(lt, "display_loft", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_loft", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_bridge", text="Loft").loft = True
-        # loft - settings
-        if lt.display_loft:
-            box = col.column(align=True).box().column()
-            # box.prop(self, "mode")
-
-            # top row
-            col_top = box.column(align=True)
-            row = col_top.row(align=True)
-            col_left = row.column(align=True)
-            col_right = row.column(align=True)
-            col_right.active = lt.bridge_segments != 1
-            col_left.prop(lt, "bridge_segments")
-            col_right.prop(lt, "bridge_min_width", text="")
-            # bottom row
-            bottom_left = col_left.row()
-            bottom_left.active = lt.bridge_segments != 1
-            bottom_left.prop(lt, "bridge_interpolation", text="")
-            bottom_right = col_right.row()
-            bottom_right.active = lt.bridge_interpolation == 'cubic'
-            bottom_right.prop(lt, "bridge_cubic_strength")
-            # boolean properties
-            col_top.prop(lt, "bridge_remove_faces")
-            col_top.prop(lt, "bridge_loft_loop")
-
-            # override properties
-            col_top.separator()
-            row = box.row(align=True)
-            row.prop(lt, "bridge_twist")
-            row.prop(lt, "bridge_reverse")
-
-        # relax - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_relax:
-            split.prop(lt, "display_relax", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_relax", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_relax")
-        # relax - settings
-        if lt.display_relax:
-            box = col.column(align=True).box().column()
-            box.prop(lt, "relax_interpolation")
-            box.prop(lt, "relax_input")
-            box.prop(lt, "relax_iterations")
-            box.prop(lt, "relax_regular")
-
-        # space - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_space:
-            split.prop(lt, "display_space", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_space", text="", icon='RIGHTARROW')
-        split.operator("mesh.looptools_space")
-        # space - settings
-        if lt.display_space:
-            box = col.column(align=True).box().column()
-            box.prop(lt, "space_interpolation")
-            box.prop(lt, "space_input")
-            box.separator()
-
-            col_move = box.column(align=True)
-            row = col_move.row(align=True)
-            if lt.space_lock_x:
-                row.prop(lt, "space_lock_x", text="X", icon='LOCKED')
-            else:
-                row.prop(lt, "space_lock_x", text="X", icon='UNLOCKED')
-            if lt.space_lock_y:
-                row.prop(lt, "space_lock_y", text="Y", icon='LOCKED')
-            else:
-                row.prop(lt, "space_lock_y", text="Y", icon='UNLOCKED')
-            if lt.space_lock_z:
-                row.prop(lt, "space_lock_z", text="Z", icon='LOCKED')
-            else:
-                row.prop(lt, "space_lock_z", text="Z", icon='UNLOCKED')
-            col_move.prop(lt, "space_influence")
 
 
 # property group containing all properties for the gui in the panel
-class LoopToolsProps(PropertyGroup):
+class ULT_PG_mesh_settings(PropertyGroup):
     """
     Fake module like class
-    bpy.context.window_manager.looptools
+    bpy.context.window_manager.universal_looptools_mesh
     """
     # general display properties
     display_bridge: BoolProperty(
@@ -5024,12 +4921,6 @@ class LoopToolsProps(PropertyGroup):
         min=3,
         soft_max=500
         )
-    gstretch_delete_strokes: BoolProperty(
-        name="Delete strokes",
-        description="Remove Grease Pencil strokes if they have been used "
-                    "for Gstretch. WARNING: DOES NOT SUPPORT UNDO",
-        default=False
-        )
     gstretch_influence: FloatProperty(
         name="Influence",
         description="Force of the tool",
@@ -5150,95 +5041,9 @@ class LoopToolsProps(PropertyGroup):
         default=False
         )
 
-# draw function for integration in menus
-def menu_func(self, context):
-    self.layout.menu("VIEW3D_MT_edit_mesh_looptools")
-    self.layout.separator()
-
-
-# Add-ons Preferences Update Panel
-
-# Define Panel classes for updating
-panels = (
-        VIEW3D_PT_tools_looptools,
-        )
-
-
-def update_panel(self, context):
-    message = "LoopTools: Updating Panel locations has failed"
-    try:
-        for panel in panels:
-            if "bl_rna" in panel.__dict__:
-                bpy.utils.unregister_class(panel)
-
-        for panel in panels:
-            panel.bl_category = context.preferences.addons[__name__].preferences.category
-            bpy.utils.register_class(panel)
-
-    except Exception as e:
-        print("\n[{}]\n{}\n\nError:\n{}".format(__name__, message, e))
-        pass
-
-
-class LoopPreferences(AddonPreferences):
-    # this must match the addon name, use '__package__'
-    # when defining this in a submodule of a python package.
-    bl_idname = __name__
-
-    category: StringProperty(
-            name="Tab Category",
-            description="Choose a name for the category of the panel",
-            default="Edit",
-            update=update_panel
-            )
-
-    def draw(self, context):
-        layout = self.layout
-
-        row = layout.row()
-        col = row.column()
-        col.label(text="Tab Category:")
-        col.prop(self, "category", text="")
-
-
-# define classes for registration
-classes = (
-    VIEW3D_MT_edit_mesh_looptools,
-    VIEW3D_PT_tools_looptools,
-    LoopToolsProps,
-    Bridge,
-    Circle,
-    Curve,
-    Flatten,
-    GStretch,
-    Relax,
-    Space,
-    LoopPreferences,
-    RemoveAnnotation,
-    RemoveGPencil,
-)
-
-
-# registering and menu integration
-def register():
-    for cls in classes:
-        bpy.utils.register_class(cls)
-    bpy.types.VIEW3D_MT_edit_mesh_context_menu.prepend(menu_func)
-    bpy.types.WindowManager.looptools = PointerProperty(type=LoopToolsProps)
-    update_panel(None, bpy.context)
-
-
-# unregistering and removing menus
-def unregister():
-    for cls in reversed(classes):
-        bpy.utils.unregister_class(cls)
-    bpy.types.VIEW3D_MT_edit_mesh_context_menu.remove(menu_func)
-    try:
-        del bpy.types.WindowManager.looptools
-    except Exception as e:
-        print('unregister fail:\n', e)
-        pass
-
-
-if __name__ == "__main__":
-    register()
+# Universal LoopTools owns registration and menus. Original preferences panel is not registered.
+OPERATORS = (MESH_OT_universal_looptools_bridge, MESH_OT_universal_looptools_circle,
+             MESH_OT_universal_looptools_curve, MESH_OT_universal_looptools_flatten,
+             MESH_OT_universal_looptools_gstretch, MESH_OT_universal_looptools_relax,
+             MESH_OT_universal_looptools_space)
+CLASSES = (ULT_PG_mesh_settings, *OPERATORS)

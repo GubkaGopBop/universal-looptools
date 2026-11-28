@@ -30,7 +30,7 @@ try:
     # Python operator calls default to undo=False. Opt in to the same
     # automatic undo handling as an interactive operator invocation.
     assert 'UNDO' in next(cls for cls in addon.OPERATORS if cls.tool=='CIRCLE').bl_options
-    assert bpy.ops.lattice.lattice_looptools_circle('EXEC_DEFAULT', True, plane='Z',custom_radius=True,radius=.75,protection='OFF')=={'FINISHED'}
+    assert bpy.ops.lattice.universal_looptools_circle('EXEC_DEFAULT', True, plane='Z',custom_radius=True,radius=.75,protection='OFF')=={'FINISHED'}
     after,sel,s=snapshot('After Circle');assert not np.allclose(before,after);assert sel==selection and s==scale
     # No manual undo push after the operation: test its own UNDO flag.
     assert bpy.ops.ed.undo()=={'FINISHED'}

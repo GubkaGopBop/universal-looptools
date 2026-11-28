@@ -166,8 +166,8 @@ def operator(tool, label, description, props):
                        lock_x=BoolProperty(name='Lock X',description='Keep X unchanged in the chosen coordinate space',default=False),
                        lock_y=BoolProperty(name='Lock Y',description='Keep Y unchanged in the chosen coordinate space',default=False),
                        lock_z=BoolProperty(name='Lock Z',description='Keep Z unchanged in the chosen coordinate space',default=False))
-    return type('LATTICE_OT_lattice_looptools_'+tool.lower(),(LatticeToolBase,bpy.types.Operator),{
-        '__module__':__name__,'__annotations__':annotations,'bl_idname':'lattice.lattice_looptools_'+tool.lower(),
+    return type('LATTICE_OT_universal_looptools_'+tool.lower(),(LatticeToolBase,bpy.types.Operator),{
+        '__module__':__name__,'__annotations__':annotations,'bl_idname':'lattice.universal_looptools_'+tool.lower(),
         'bl_label':label,'bl_description':description,'bl_options':{'REGISTER','UNDO'},
         'tool':tool,'option_names':tuple(props)})
 
@@ -200,9 +200,9 @@ OPERATORS=(
 )
 
 
-class LATTICE_PT_lattice_looptools(bpy.types.Panel):
-    bl_label='Lattice LoopTools'
-    bl_idname='LATTICE_PT_lattice_looptools'
+class LATTICE_PT_universal_looptools_internal(bpy.types.Panel):
+    bl_label='Universal LoopTools'
+    bl_idname='LATTICE_PT_universal_looptools_internal'
     bl_space_type='VIEW_3D'; bl_region_type='UI'; bl_category='Lattice Tools'
     @classmethod
     def poll(cls,context): return active_lattice(context) is not None
@@ -246,9 +246,9 @@ class LATTICE_PT_lattice_looptools(bpy.types.Panel):
         layout.label(text='F9: adjust last operation', icon='INFO')
 
 
-class LATTICE_MT_lattice_looptools(bpy.types.Menu):
-    bl_label='Lattice LoopTools'
-    bl_idname='LATTICE_MT_lattice_looptools'
+class LATTICE_MT_universal_looptools(bpy.types.Menu):
+    bl_label='Universal LoopTools'
+    bl_idname='LATTICE_MT_universal_looptools'
     def draw(self,context):
         self.layout.operator_context='INVOKE_DEFAULT'
         for i,op in enumerate(OPERATORS):
@@ -259,9 +259,9 @@ class LATTICE_MT_lattice_looptools(bpy.types.Menu):
 def menu_draw(self,context):
     if active_lattice(context):
         self.layout.separator()
-        self.layout.menu(LATTICE_MT_lattice_looptools.bl_idname)
+        self.layout.menu(LATTICE_MT_universal_looptools.bl_idname)
 
-CLASSES=(*OPERATORS,LATTICE_MT_lattice_looptools,LATTICE_PT_lattice_looptools)
+CLASSES=(*OPERATORS,LATTICE_MT_universal_looptools)
 MENUS=('VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu')
 
 def register():

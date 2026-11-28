@@ -21,7 +21,7 @@ try:
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.lattice.select_all(action='SELECT')
     assert len(data.points)==125 and all(p.select for p in data.points)
     original=np.array([tuple(p.co_deform) for p in data.points])
-    op=bpy.ops.lattice.lattice_looptools_circle
+    op=bpy.ops.lattice.universal_looptools_circle
     assert op('EXEC_DEFAULT',plane='Z',custom_radius=True,radius=1.0,lock_z=True)=={'FINISHED'}
     after=np.array([tuple(p.co_deform) for p in data.points]); assert not np.allclose(original,after)
     np.testing.assert_allclose(original[:,2],after[:,2],atol=1e-6)
@@ -34,7 +34,7 @@ try:
     data.points[0].select=True; data.points[100].select=True
     p=np.array(data.points[100].co_deform); p[0]+=0.4; data.points[100].co_deform=tuple(p)
     a=np.array(data.points[0].co_deform); b=np.array(data.points[100].co_deform)
-    assert bpy.ops.lattice.lattice_looptools_bridge('EXEC_DEFAULT',axis='W')=={'FINISHED'}
+    assert bpy.ops.lattice.universal_looptools_bridge('EXEC_DEFAULT',axis='W')=={'FINISHED'}
     np.testing.assert_allclose(data.points[50].co_deform,(a+b)/2,atol=1e-6)
     assert [i for i,p in enumerate(data.points) if p.select]==[0,100]
     bpy.ops.object.mode_set(mode='OBJECT')
@@ -63,7 +63,7 @@ try:
         for i,p in enumerate(data.points):
             p.co_deform=tuple(source[i]); p.select=i in ids
         source=np.array([tuple(p.co_deform) for p in data.points])
-        op=getattr(bpy.ops.lattice,'lattice_looptools_'+tool.lower())
+        op=getattr(bpy.ops.lattice,'universal_looptools_'+tool.lower())
         assert op('EXEC_DEFAULT',protection='OFF',**kwargs)=={'FINISHED'},tool
         actual=np.array([tuple(p.co_deform) for p in data.points])
         assert np.isfinite(actual).all() and not np.allclose(source,actual),tool
@@ -84,7 +84,7 @@ try:
     ids=[0,1,2,3,4]
     for i,p in enumerate(data.points): p.co_deform=tuple(original[i]); p.select=i in ids
     pre=np.array([tuple(p.co_deform) for p in data.points])
-    assert bpy.ops.lattice.lattice_looptools_gstretch('EXEC_DEFAULT',guide_name=guide.name,axis='U',protection='OFF')=={'FINISHED'}
+    assert bpy.ops.lattice.universal_looptools_gstretch('EXEC_DEFAULT',guide_name=guide.name,axis='U',protection='OFF')=={'FINISHED'}
     after=np.array([tuple(p.co_deform) for p in data.points]); world=after@matrix.T
     # Auto direction chooses the closer endpoints, which for this row is forward.
     expected=np.array([(0,0,0),(1,0,0),(2,0,0),(2,1,0),(2,2,0)])+[.4,.2,.1]
@@ -100,7 +100,7 @@ try:
     curve.location=guide.location;curve.scale=guide.scale;bpy.context.view_layer.update()
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.lattice.select_all(action='DESELECT')
     for i,p in enumerate(data.points):p.co_deform=tuple(original[i]);p.select=i in ids
-    assert bpy.ops.lattice.lattice_looptools_gstretch('EXEC_DEFAULT',guide_name=curve.name,axis='U',protection='OFF')=={'FINISHED'}
+    assert bpy.ops.lattice.universal_looptools_gstretch('EXEC_DEFAULT',guide_name=curve.name,axis='U',protection='OFF')=={'FINISHED'}
     actual=np.array([tuple(p.co_deform) for p in data.points])@matrix.T
     np.testing.assert_allclose(actual[ids],expected,atol=2e-6)
     bpy.ops.object.mode_set(mode='OBJECT')
@@ -115,7 +115,7 @@ try:
         return np.array(tuple(ev.data.vertices[0].co))
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.lattice.select_all(action='SELECT')
     before_probe=evaluated_probe()
-    assert bpy.ops.lattice.lattice_looptools_flatten('EXEC_DEFAULT',plane='Z',group='ALL',protection='OFF')=={'FINISHED'}
+    assert bpy.ops.lattice.universal_looptools_flatten('EXEC_DEFAULT',plane='Z',group='ALL',protection='OFF')=={'FINISHED'}
     after_probe=evaluated_probe(); assert not np.allclose(before_probe,after_probe),'Lattice modifier did not update in Edit Mode'
     bpy.ops.object.mode_set(mode='OBJECT')
     np.testing.assert_allclose(evaluated_probe(),after_probe,atol=2e-6)
@@ -129,10 +129,10 @@ try:
     basis_before=np.array([tuple(p.co) for p in basis.data]); other_before=np.array([tuple(p.co) for p in other.data])
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.lattice.select_all(action='SELECT')
     pre=np.array([tuple(p.co_deform) for p in data.points]); key.lock_shape=True
-    assert bpy.ops.lattice.lattice_looptools_flatten('EXEC_DEFAULT',plane='Z',group='ALL',protection='OFF')=={'CANCELLED'}
+    assert bpy.ops.lattice.universal_looptools_flatten('EXEC_DEFAULT',plane='Z',group='ALL',protection='OFF')=={'CANCELLED'}
     np.testing.assert_array_equal([tuple(p.co_deform) for p in data.points],pre)
     key.lock_shape=False
-    assert bpy.ops.lattice.lattice_looptools_flatten('EXEC_DEFAULT',plane='Z',group='ALL',protection='OFF')=={'FINISHED'}
+    assert bpy.ops.lattice.universal_looptools_flatten('EXEC_DEFAULT',plane='Z',group='ALL',protection='OFF')=={'FINISHED'}
     after=np.array([tuple(p.co_deform) for p in data.points]); assert not np.allclose(pre,after)
     bpy.ops.object.mode_set(mode='OBJECT')
     np.testing.assert_array_equal([tuple(p.co) for p in basis.data],basis_before)
