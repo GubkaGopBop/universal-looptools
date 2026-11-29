@@ -4335,8 +4335,42 @@ class VIEW3D_PT_tools_looptools(Panel):
         col = layout.column(align=True)
         lt = context.window_manager.universal_looptools_mesh
 
-        col = layout.column(align=True)
-        col.label(text="Shape")
+        # bridge - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_bridge:
+            split.prop(lt, "display_bridge", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_bridge", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_bridge", text="Bridge").loft = False
+        # bridge - settings
+        if lt.display_bridge:
+            box = col.column(align=True).box().column()
+            # box.prop(self, "mode")
+
+            # top row
+            col_top = box.column(align=True)
+            row = col_top.row(align=True)
+            col_left = row.column(align=True)
+            col_right = row.column(align=True)
+            col_right.active = lt.bridge_segments != 1
+            col_left.prop(lt, "bridge_segments")
+            col_right.prop(lt, "bridge_min_width", text="")
+            # bottom row
+            bottom_left = col_left.row()
+            bottom_left.active = lt.bridge_segments != 1
+            bottom_left.prop(lt, "bridge_interpolation", text="")
+            bottom_right = col_right.row()
+            bottom_right.active = lt.bridge_interpolation == 'cubic'
+            bottom_right.prop(lt, "bridge_cubic_strength")
+            # boolean properties
+            col_top.prop(lt, "bridge_remove_faces")
+
+            # override properties
+            col_top.separator()
+            row = box.row(align=True)
+            row.prop(lt, "bridge_twist")
+            row.prop(lt, "bridge_reverse")
+
         # circle - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_circle:
@@ -4374,6 +4408,7 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "circle_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "circle_influence")
+
         # curve - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_curve:
@@ -4405,6 +4440,7 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "curve_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "curve_influence")
+
         # flatten - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_flatten:
@@ -4434,126 +4470,7 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "flatten_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "flatten_influence")
-        col = layout.column(align=True)
-        col.label(text="Spacing")
-        # relax - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_relax:
-            split.prop(lt, "display_relax", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_relax", text="", icon='RIGHTARROW')
-        split.operator("mesh.universal_looptools_relax")
-        # relax - settings
-        if lt.display_relax:
-            box = col.column(align=True).box().column()
-            box.prop(lt, "relax_interpolation")
-            box.prop(lt, "relax_input")
-            box.prop(lt, "relax_iterations")
-            box.prop(lt, "relax_regular")
-        # space - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_space:
-            split.prop(lt, "display_space", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_space", text="", icon='RIGHTARROW')
-        split.operator("mesh.universal_looptools_space")
-        # space - settings
-        if lt.display_space:
-            box = col.column(align=True).box().column()
-            box.prop(lt, "space_interpolation")
-            box.prop(lt, "space_input")
-            box.separator()
 
-            col_move = box.column(align=True)
-            row = col_move.row(align=True)
-            if lt.space_lock_x:
-                row.prop(lt, "space_lock_x", text="X", icon='LOCKED')
-            else:
-                row.prop(lt, "space_lock_x", text="X", icon='UNLOCKED')
-            if lt.space_lock_y:
-                row.prop(lt, "space_lock_y", text="Y", icon='LOCKED')
-            else:
-                row.prop(lt, "space_lock_y", text="Y", icon='UNLOCKED')
-            if lt.space_lock_z:
-                row.prop(lt, "space_lock_z", text="Z", icon='LOCKED')
-            else:
-                row.prop(lt, "space_lock_z", text="Z", icon='UNLOCKED')
-            col_move.prop(lt, "space_influence")
-        col = layout.column(align=True)
-        col.label(text="Between anchors")
-        # bridge - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_bridge:
-            split.prop(lt, "display_bridge", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_bridge", text="", icon='RIGHTARROW')
-        split.operator("mesh.universal_looptools_bridge", text="Bridge").loft = False
-        # bridge - settings
-        if lt.display_bridge:
-            box = col.column(align=True).box().column()
-            # box.prop(self, "mode")
-
-            # top row
-            col_top = box.column(align=True)
-            row = col_top.row(align=True)
-            col_left = row.column(align=True)
-            col_right = row.column(align=True)
-            col_right.active = lt.bridge_segments != 1
-            col_left.prop(lt, "bridge_segments")
-            col_right.prop(lt, "bridge_min_width", text="")
-            # bottom row
-            bottom_left = col_left.row()
-            bottom_left.active = lt.bridge_segments != 1
-            bottom_left.prop(lt, "bridge_interpolation", text="")
-            bottom_right = col_right.row()
-            bottom_right.active = lt.bridge_interpolation == 'cubic'
-            bottom_right.prop(lt, "bridge_cubic_strength")
-            # boolean properties
-            col_top.prop(lt, "bridge_remove_faces")
-
-            # override properties
-            col_top.separator()
-            row = box.row(align=True)
-            row.prop(lt, "bridge_twist")
-            row.prop(lt, "bridge_reverse")
-        # loft - first line
-        split = col.split(factor=0.15, align=True)
-        if lt.display_loft:
-            split.prop(lt, "display_loft", text="", icon='DOWNARROW_HLT')
-        else:
-            split.prop(lt, "display_loft", text="", icon='RIGHTARROW')
-        split.operator("mesh.universal_looptools_bridge", text="Loft").loft = True
-        # loft - settings
-        if lt.display_loft:
-            box = col.column(align=True).box().column()
-            # box.prop(self, "mode")
-
-            # top row
-            col_top = box.column(align=True)
-            row = col_top.row(align=True)
-            col_left = row.column(align=True)
-            col_right = row.column(align=True)
-            col_right.active = lt.bridge_segments != 1
-            col_left.prop(lt, "bridge_segments")
-            col_right.prop(lt, "bridge_min_width", text="")
-            # bottom row
-            bottom_left = col_left.row()
-            bottom_left.active = lt.bridge_segments != 1
-            bottom_left.prop(lt, "bridge_interpolation", text="")
-            bottom_right = col_right.row()
-            bottom_right.active = lt.bridge_interpolation == 'cubic'
-            bottom_right.prop(lt, "bridge_cubic_strength")
-            # boolean properties
-            col_top.prop(lt, "bridge_remove_faces")
-            col_top.prop(lt, "bridge_loft_loop")
-
-            # override properties
-            col_top.separator()
-            row = box.row(align=True)
-            row.prop(lt, "bridge_twist")
-            row.prop(lt, "bridge_reverse")
-        col = layout.column(align=True)
-        col.label(text="Guide tools")
         # gstretch - first line
         split = col.split(factor=0.15, align=True)
         if lt.display_gstretch:
@@ -4596,6 +4513,90 @@ class VIEW3D_PT_tools_looptools(Panel):
             else:
                 row.prop(lt, "gstretch_lock_z", text="Z", icon='UNLOCKED')
             col_move.prop(lt, "gstretch_influence")
+
+
+
+        # loft - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_loft:
+            split.prop(lt, "display_loft", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_loft", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_bridge", text="Loft").loft = True
+        # loft - settings
+        if lt.display_loft:
+            box = col.column(align=True).box().column()
+            # box.prop(self, "mode")
+
+            # top row
+            col_top = box.column(align=True)
+            row = col_top.row(align=True)
+            col_left = row.column(align=True)
+            col_right = row.column(align=True)
+            col_right.active = lt.bridge_segments != 1
+            col_left.prop(lt, "bridge_segments")
+            col_right.prop(lt, "bridge_min_width", text="")
+            # bottom row
+            bottom_left = col_left.row()
+            bottom_left.active = lt.bridge_segments != 1
+            bottom_left.prop(lt, "bridge_interpolation", text="")
+            bottom_right = col_right.row()
+            bottom_right.active = lt.bridge_interpolation == 'cubic'
+            bottom_right.prop(lt, "bridge_cubic_strength")
+            # boolean properties
+            col_top.prop(lt, "bridge_remove_faces")
+            col_top.prop(lt, "bridge_loft_loop")
+
+            # override properties
+            col_top.separator()
+            row = box.row(align=True)
+            row.prop(lt, "bridge_twist")
+            row.prop(lt, "bridge_reverse")
+
+        # relax - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_relax:
+            split.prop(lt, "display_relax", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_relax", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_relax")
+        # relax - settings
+        if lt.display_relax:
+            box = col.column(align=True).box().column()
+            box.prop(lt, "relax_interpolation")
+            box.prop(lt, "relax_input")
+            box.prop(lt, "relax_iterations")
+            box.prop(lt, "relax_regular")
+
+        # space - first line
+        split = col.split(factor=0.15, align=True)
+        if lt.display_space:
+            split.prop(lt, "display_space", text="", icon='DOWNARROW_HLT')
+        else:
+            split.prop(lt, "display_space", text="", icon='RIGHTARROW')
+        split.operator("mesh.universal_looptools_space")
+        # space - settings
+        if lt.display_space:
+            box = col.column(align=True).box().column()
+            box.prop(lt, "space_interpolation")
+            box.prop(lt, "space_input")
+            box.separator()
+
+            col_move = box.column(align=True)
+            row = col_move.row(align=True)
+            if lt.space_lock_x:
+                row.prop(lt, "space_lock_x", text="X", icon='LOCKED')
+            else:
+                row.prop(lt, "space_lock_x", text="X", icon='UNLOCKED')
+            if lt.space_lock_y:
+                row.prop(lt, "space_lock_y", text="Y", icon='LOCKED')
+            else:
+                row.prop(lt, "space_lock_y", text="Y", icon='UNLOCKED')
+            if lt.space_lock_z:
+                row.prop(lt, "space_lock_z", text="Z", icon='LOCKED')
+            else:
+                row.prop(lt, "space_lock_z", text="Z", icon='UNLOCKED')
+            col_move.prop(lt, "space_influence")
 
 
 # property group containing all properties for the gui in the panel

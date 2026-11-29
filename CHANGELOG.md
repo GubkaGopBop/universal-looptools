@@ -1,5 +1,12 @@
 # Changelog / История изменений
 
+## 1.2.0 — original-style sidebar / панель как в оригинале
+
+- Restored the native Edit sidebar with per-tool foldouts for Mesh, Lattice and Curve. / Восстановлена панель Edit с раскрываемыми параметрами каждого инструмента.
+- Mesh rows and settings use the original LoopTools arrangement. / Для Mesh сохранено исходное расположение строк и параметров.
+- Lattice/Curve panel settings share RNA definitions with F9 and are copied into tool buttons. / Параметры панели Lattice/Curve используют определения RNA операторов F9 и передаются кнопкам.
+- Context menus retained; calculation algorithms unchanged. / Меню ПКМ сохранено; вычислительные алгоритмы не изменены.
+
 ## 1.1.0 — Curve
 
 - Added Circle, Flatten, Relax, Space and Straighten for Bézier, Poly and NURBS Curve objects. / Добавлены пять инструментов для кривых.

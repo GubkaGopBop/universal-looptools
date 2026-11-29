@@ -68,7 +68,7 @@ try:
     # Actual menu hook, no duplicate, no sidebar.
     hook=bpy.types.VIEW3D_MT_edit_curve_context_menu
     assert hook.draw._draw_funcs.count(a.context_menu)==1
-    assert not hasattr(bpy.types,'VIEW3D_PT_universal_looptools')
+    assert hasattr(bpy.types,'VIEW3D_PT_universal_looptools')
     assert a.mode(bpy.context)=='CURVE'
     bpy.ops.object.mode_set(mode='OBJECT');obj.shape_key_add(name='Basis')
     bpy.ops.object.mode_set(mode='EDIT');before=coords(pts).copy()

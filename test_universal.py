@@ -61,13 +61,14 @@ class UniversalTests(unittest.TestCase):
     def clean(self):
         self.assertFalse(self.classes); self.assertFalse(self.bpy.app.translations.entries)
         self.assertFalse(hasattr(self.bpy.types.WindowManager,'universal_looptools_mesh'))
+        for _,name,_,_ in self.addon.sidebar.BINDINGS:self.assertFalse(hasattr(self.bpy.types.WindowManager,name))
         for n in ('VIEW3D_MT_edit_mesh_context_menu','VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu','VIEW3D_MT_edit_curve_context_menu'): self.assertFalse(getattr(self.bpy.types,n).callbacks)
         for n in ('undo_post','redo_post','load_post'): self.assertFalse(getattr(self.bpy.app.handlers,n))
     def test_registration_cycle(self):
         for _ in range(2):
-            self.addon.register(); self.assertEqual(len(self.classes),24)
+            self.addon.register(); self.assertEqual(len(self.classes),39)
             self.assertEqual(len(self.bpy.app.translations.entries),2)
-            self.addon.register(); self.assertEqual(len(self.classes),24)
+            self.addon.register(); self.assertEqual(len(self.classes),39)
             self.addon.unregister();self.clean()
     def test_registration_rollback(self):
         reg=self.bpy.utils.register_class
@@ -83,9 +84,10 @@ class UniversalTests(unittest.TestCase):
         self.assertTrue(all('.universal_looptools_' in i for i in ids))
         self.assertTrue(all('UNDO' in c.bl_options and c.bl_description for c in (*self.addon.mesh.OPERATORS,*self.addon.lattice.OPERATORS)))
 
-    def test_context_menu_without_sidebar_panel(self):
+    def test_original_style_sidebar(self):
         self.addon.register()
-        self.assertFalse(any(issubclass(c, self.bpy.types.Panel) for c in self.classes))
+        self.assertIn(self.addon.sidebar.VIEW3D_PT_universal_looptools,self.classes)
+        self.assertEqual(self.addon.sidebar.VIEW3D_PT_universal_looptools.bl_category,'Edit')
         self.assertIn(self.addon.VIEW3D_MT_universal_looptools, self.classes)
     def test_lattice_invoke_uses_standard_redo(self):
         calls = []
@@ -169,7 +171,7 @@ class UniversalTests(unittest.TestCase):
         self.addon.register(); self.addon.mesh.looptools_cache['x']={}; self.bpy.app.handlers.undo_post[0](None)
         self.assertFalse(self.addon.mesh.looptools_cache)
     def test_manifest(self):
-        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.1.0')
+        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.2.0')
         self.assertEqual(m['schema_version'],'1.0.0')
         self.assertEqual(m['license'],['SPDX:GPL-3.0-or-later'])
         self.assertEqual(m['blender_version_max'],'5.4.0')

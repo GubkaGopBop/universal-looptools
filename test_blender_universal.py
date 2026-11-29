@@ -17,7 +17,7 @@ def check_context_menu(kind):
     assert cls.poll(bpy.context)
     hook = getattr(bpy.types, 'VIEW3D_MT_edit_'+kind.lower()+'_context_menu')
     assert hook.draw._draw_funcs.count(a.context_menu) == 1
-    assert not hasattr(bpy.types, 'VIEW3D_PT_universal_looptools')
+    assert hasattr(bpy.types, 'VIEW3D_PT_universal_looptools')
     class Layout:
         def __init__(self): self.entries = []
         def menu(self, idname, **kw): self.entries.append(idname)

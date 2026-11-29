@@ -2,7 +2,7 @@
 
 **Mesh + Lattice + Curve · English / Русский**
 
-[![Download](https://img.shields.io/badge/Download-v1.1.0-blue)](https://github.com/GubkaGopBop/universal-looptools/releases/latest) [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE.txt) [![Local tests](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/tests.yml/badge.svg)](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/tests.yml) [![Blender integration](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/blender.yml/badge.svg)](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/blender.yml)
+[![Download](https://img.shields.io/badge/Download-v1.2.0-blue)](https://github.com/GubkaGopBop/universal-looptools/releases/latest) [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE.txt) [![Local tests](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/tests.yml/badge.svg)](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/tests.yml) [![Blender integration](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/blender.yml/badge.svg)](https://github.com/GubkaGopBop/universal-looptools/actions/workflows/blender.yml)
 
 [English guide](README_EN.md) · [Русская инструкция](README_RU.md) · [Changes / Изменения](CHANGELOG.md) · [Credits / Авторы](CREDITS.md)
 
@@ -30,3 +30,5 @@ Independent derivative project based on [Mesh LoopTools 4.7.7](https://extension
 Bézier / Poly / NURBS: Circle, Flatten, Relax, Space, Straighten. Edit Mode → right-click → Universal LoopTools. Local/World, Influence and F9. Selected visible contiguous control points only, active object only. Space redistributes the control polygon, not equal arc lengths on the evaluated Bézier curve. Bézier handles follow control-point displacement; AUTO/VECTOR handles can be recalculated by Blender. NURBS weights, radius and tilt are preserved. Curve Shape Keys are rejected without changes in this release.
 
 Bézier / Poly / NURBS: пять инструментов для соседних выделенных контрольных точек активного объекта. ПКМ → Universal LoopTools, параметры — F9. Space выравнивает интервалы контрольного многоугольника, а не длины сегментов вычисленной кривой. Ручки перемещаются вместе с точкой, AUTO/VECTOR может пересчитать Blender. Веса NURBS, радиус и наклон сохраняются. Кривые с ключами формы пока отклоняются без изменений.
+
+**Sidebar / Боковая панель:** N → Edit → Universal LoopTools. Click the arrow beside a tool to expand its settings, then click the tool button to apply them. / Нажмите стрелку рядом с инструментом, настройте параметры и нажмите его кнопку. Панель автоматически подстраивается под Mesh, Lattice или Curve.

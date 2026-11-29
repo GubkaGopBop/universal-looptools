@@ -22,6 +22,36 @@ def active_lattice(context):
     return obj if obj and obj.type=='LATTICE' and obj.mode=='EDIT' else None
 
 
+
+def draw_settings(layout, self, context):
+    layout.use_property_split = True
+    layout.use_property_decorate = False
+    # Keep the commonly used controls visible; advanced settings remain editable.
+    advanced = {'group', 'strict_perimeter', 'interior', 'fit', 'angle'} if self.tool == 'CIRCLE' else set()
+    def draw_option(parent, name):
+        if name == 'radius' and not self.custom_radius: return
+        if name == 'stride' and self.anchors: return
+        if name in ('interior', 'strict_perimeter') and not self.perimeter_only: return
+        if name == 'guide_name': parent.prop_search(self, name, bpy.data, 'objects')
+        else: parent.prop(self, name)
+    col = layout.column(align=True)
+    for name in self.option_names:
+        if name not in advanced: draw_option(col, name)
+    layout.separator()
+    col = layout.column(align=True)
+    col.prop(self, 'space')
+    col.prop(self, 'influence')
+    row = col.row(align=True)
+    row.label(text='Lock axes')
+    for a in 'xyz': row.prop(self, 'lock_'+a, text=a.upper(), toggle=True)
+    layout.prop(self, 'show_advanced', text='Advanced', toggle=True)
+    if self.show_advanced:
+        col = layout.box().column(align=True)
+        for name in self.option_names:
+            if name in advanced: draw_option(col, name)
+        col.prop(self, 'protection')
+        col.prop(self, 'strict_groups')
+
 class LatticeToolBase:
     @classmethod
     def poll(cls, context):
@@ -40,34 +70,7 @@ class LatticeToolBase:
         return self.execute(context)
 
     def draw(self, context):
-        layout = self.layout
-        layout.use_property_split = True
-        layout.use_property_decorate = False
-        # Keep the commonly used controls visible; advanced settings remain editable.
-        advanced = {'group', 'strict_perimeter', 'interior', 'fit', 'angle'} if self.tool == 'CIRCLE' else set()
-        def draw_option(parent, name):
-            if name == 'radius' and not self.custom_radius: return
-            if name == 'stride' and self.anchors: return
-            if name in ('interior', 'strict_perimeter') and not self.perimeter_only: return
-            if name == 'guide_name': parent.prop_search(self, name, bpy.data, 'objects')
-            else: parent.prop(self, name)
-        col = layout.column(align=True)
-        for name in self.option_names:
-            if name not in advanced: draw_option(col, name)
-        layout.separator()
-        col = layout.column(align=True)
-        col.prop(self, 'space')
-        col.prop(self, 'influence')
-        row = col.row(align=True)
-        row.label(text='Lock axes')
-        for a in 'xyz': row.prop(self, 'lock_'+a, text=a.upper(), toggle=True)
-        layout.prop(self, 'show_advanced', text='Advanced', toggle=True)
-        if self.show_advanced:
-            col = layout.box().column(align=True)
-            for name in self.option_names:
-                if name in advanced: draw_option(col, name)
-            col.prop(self, 'protection')
-            col.prop(self, 'strict_groups')
+        draw_settings(self.layout, self, context)
 
     def execute(self, context):
         obj=active_lattice(context)

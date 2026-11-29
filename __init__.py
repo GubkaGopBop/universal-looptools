@@ -6,9 +6,10 @@ from . import mesh_engine as mesh
 from . import lattice_engine as lattice
 from . import translations
 from . import curve_engine as curve
+from . import sidebar
 
 bl_info = {'name':'Universal LoopTools','author':'Bart Crouch, Vladimir Spivak (Mesh); Lattice LoopTools contributors',
-           'version':(1,1,0),'blender':(4,5,4),'location':'View3D > Edit Mode > Context Menu > Universal LoopTools',
+           'version':(1,2,0),'blender':(4,5,4),'location':'View3D > Edit Mode > Context Menu / Sidebar > Edit',
            'description':'Mesh and lattice editing tools','category':'Mesh'}
 
 
@@ -96,6 +97,12 @@ def register():
         _cleanup.append(lambda: delattr(bpy.types.WindowManager, 'universal_looptools_mesh'))
         lattice.register(menus=False)
         _cleanup.append(lattice.unregister)
+        for cls in sidebar.CLASSES:
+            bpy.utils.register_class(cls)
+            _cleanup.append(lambda cls=cls: bpy.utils.unregister_class(cls))
+        for kind, name, cls, op in sidebar.BINDINGS:
+            setattr(bpy.types.WindowManager, name, PointerProperty(type=cls))
+            _cleanup.append(lambda name=name: delattr(bpy.types.WindowManager, name))
         for cls in (VIEW3D_MT_universal_looptools,):
             bpy.utils.register_class(cls)
             _cleanup.append(lambda cls=cls: bpy.utils.unregister_class(cls))

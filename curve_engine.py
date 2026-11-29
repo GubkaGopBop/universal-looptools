@@ -48,6 +48,16 @@ def calculate(points, tool, closed, iterations=3, strength=.5):
     raise ValueError('Unknown Curve tool.')
 
 
+
+def draw_settings(layout, self, context):
+    layout.use_property_split = True
+    layout.use_property_decorate = False
+    layout.prop(self, 'space')
+    layout.prop(self, 'influence')
+    if self.tool == 'RELAX':
+        layout.prop(self, 'iterations')
+        layout.prop(self, 'strength')
+
 class CurveToolBase:
     @classmethod
     def poll(cls, context):
@@ -58,13 +68,7 @@ class CurveToolBase:
         return self.execute(context)
 
     def draw(self, context):
-        self.layout.use_property_split = True
-        self.layout.use_property_decorate = False
-        self.layout.prop(self, 'space')
-        self.layout.prop(self, 'influence')
-        if self.tool == 'RELAX':
-            self.layout.prop(self, 'iterations')
-            self.layout.prop(self, 'strength')
+        draw_settings(self.layout, self, context)
 
     def execute(self, context):
         obj = context.active_object
