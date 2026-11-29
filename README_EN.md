@@ -27,3 +27,5 @@ More Lattice detail: [reference](lattice_engine/REFERENCE_EN.md).
 Target Blender 4.5.4–5.3.x. The imported Lattice 2.4.0 previously passed real Blender 5.2.4 Windows tests; that result does not certify Universal. Run `RUN_BLENDER_TESTS_WINDOWS.cmd` in an extracted folder to test with your Blender. Local tests and mock integration do not replace actual GUI/installation/Undo testing.
 
 Independent GPL project; not an official Blender or Mesh LoopTools release. See [credits](CREDITS.md).
+
+[Curve support / Поддержка Curve](README.md#curve)

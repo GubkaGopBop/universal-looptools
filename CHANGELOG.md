@@ -1,5 +1,13 @@
 # Changelog / История изменений
 
+## 1.1.0 — Curve
+
+- Added Circle, Flatten, Relax, Space and Straighten for Bézier, Poly and NURBS Curve objects. / Добавлены пять инструментов для кривых.
+- Native context menu, automatic object routing, Local/World, Influence, F9 and Undo. / Штатное меню ПКМ, автоматический выбор движка, Local/World, Influence, F9 и отмена.
+- Preserves weights, radius, tilt and handle types; handles follow moved control points. / Сохраняются веса, радиус, наклон и типы ручек.
+- Shape-key curves are guarded; no Surface or hair Curves support. / Кривые с ключами формы пока отклоняются; Surface и hair Curves не поддерживаются.
+- Mesh and Lattice calculation modules unchanged. / Алгоритмы Mesh и Lattice не изменены.
+
 ## 1.0.2 — interface audit / аудит интерфейса
 
 - No custom N-panel; native adaptive right-click submenu. / Без собственной N-панели; адаптивное штатное меню ПКМ.

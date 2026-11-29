@@ -25,6 +25,9 @@ jobs:
       - name: Test Universal in Blender
         run: |
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python-exit-code 1 --python test_blender_universal.py
+      - name: Test Curve in Blender
+        run: |
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python-exit-code 1 --python test_blender_curve.py
       - name: Test Lattice engine in Blender
         run: |
           for test in test_blender.py test_blender_undo.py test_blender_ui.py; do
@@ -38,6 +41,6 @@ jobs:
         run: |
           set -euo pipefail
           blender="$RUNNER_TEMP/blender/blender"
-          "$blender" --command extension validate "$RUNNER_TEMP/universal_looptools-1.0.2.zip"
-          "$blender" --command extension install-file -r user_default -e "$RUNNER_TEMP/universal_looptools-1.0.2.zip"
-          "$blender" --background --python-exit-code 1 --python-expr "import bpy; assert any(a.module.endswith('.universal_looptools') for a in bpy.context.preferences.addons), 'Extension not enabled'; assert bpy.ops.mesh.universal_looptools_circle.get_rna_type(); assert bpy.ops.lattice.universal_looptools_circle.get_rna_type(); print('PASS: installed extension enabled')"
+          "$blender" --command extension validate "$RUNNER_TEMP/universal_looptools-1.1.0.zip"
+          "$blender" --command extension install-file -r user_default -e "$RUNNER_TEMP/universal_looptools-1.1.0.zip"
+          "$blender" --background --python-exit-code 1 --python-expr "import bpy; assert any(a.module.endswith('.universal_looptools') for a in bpy.context.preferences.addons), 'Extension not enabled'; assert bpy.ops.mesh.universal_looptools_circle.get_rna_type(); assert bpy.ops.lattice.universal_looptools_circle.get_rna_type(); assert bpy.ops.curve.universal_looptools_circle.get_rna_type(); print('PASS: installed extension enabled')"

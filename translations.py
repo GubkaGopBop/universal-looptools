@@ -140,6 +140,17 @@ Choose a Grease Pencil guide object.	Выберите объект-направ�
 No valid open strokes in the active guide.	В активной направляющей нет подходящих открытых штрихов.
 Unknown guide mode.	Неизвестный режим направляющей.
 Guide contains invalid coordinates.	Направляющая содержит неверные координаты.
+Choose local or world distances	Выберите локальные или мировые расстояния
+Account for the evaluated object transform	Учитывать итоговое преобразование объекта
+Use raw control point coordinates	Использовать локальные координаты контрольных точек
+Blend original and target control points	Смешивать исходные и целевые положения точек
+Number of smoothing passes	Число проходов сглаживания
+Select at least three adjacent control points.	Выберите минимум три соседние контрольные точки.
+Straighten needs an open selection.	Для выпрямления нужен открытый участок.
+Curve Shape Keys are not supported yet. No changes made.	Ключи формы кривых пока не поддерживаются. Изменений нет.
+Selected control points coincide.	Выбранные контрольные точки совпадают.
+Invalid target coordinates. No changes made.	Недопустимые целевые координаты. Изменений нет.
+Select control points, not only handles.	Выберите контрольные точки, а не только ручки.
 '''
 RU = {**SHARED, **dict(line.split('\t',1) for line in _RU.splitlines() if line)}
 # Avoid registering duplicate shared entries. Blender independently controls interface and tooltip translation.

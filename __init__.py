@@ -5,9 +5,10 @@ from bpy.props import PointerProperty
 from . import mesh_engine as mesh
 from . import lattice_engine as lattice
 from . import translations
+from . import curve_engine as curve
 
 bl_info = {'name':'Universal LoopTools','author':'Bart Crouch, Vladimir Spivak (Mesh); Lattice LoopTools contributors',
-           'version':(1,0,2),'blender':(4,5,4),'location':'View3D > Edit Mode > Context Menu > Universal LoopTools',
+           'version':(1,1,0),'blender':(4,5,4),'location':'View3D > Edit Mode > Context Menu > Universal LoopTools',
            'description':'Mesh and lattice editing tools','category':'Mesh'}
 
 
@@ -19,6 +20,8 @@ def mode(context):
         return 'MESH'
     if obj.type == 'LATTICE' and context.mode == 'EDIT_LATTICE':
         return 'LATTICE'
+    if obj.type == 'CURVE' and context.mode == 'EDIT_CURVE':
+        return 'CURVE'
     return None
 
 
@@ -39,6 +42,9 @@ class VIEW3D_MT_universal_looptools(bpy.types.Menu):
         elif current == 'LATTICE':
             for i in (6, 0, 1, 2, 8, 7, 3, 4, 5):
                 self.layout.operator(lattice.OPERATORS[i].bl_idname)
+        elif current == 'CURVE':
+            for op in curve.OPERATORS:
+                self.layout.operator(op.bl_idname)
 
 
 def context_menu(self, context):
@@ -49,7 +55,8 @@ def context_menu(self, context):
 
 
 CONTEXT_MENUS = ('VIEW3D_MT_edit_mesh_context_menu',
-                 'VIEW3D_MT_edit_lattice_context_menu')
+                 'VIEW3D_MT_edit_lattice_context_menu',
+                 'VIEW3D_MT_edit_curve_context_menu')
 
 
 # Mesh caches are global in the original upstream code. Clear on history changes and file load.
@@ -82,7 +89,7 @@ def register():
         # Lattice has its own catalog. Register only mesh-specific messages here.
         bpy.app.translations.register(__name__, translations.CATALOG)
         _cleanup.append(lambda: bpy.app.translations.unregister(__name__))
-        for cls in mesh.CLASSES:
+        for cls in (*mesh.CLASSES, *curve.OPERATORS):
             bpy.utils.register_class(cls)
             _cleanup.append(lambda cls=cls: bpy.utils.unregister_class(cls))
         bpy.types.WindowManager.universal_looptools_mesh = PointerProperty(type=mesh.ULT_PG_mesh_settings)

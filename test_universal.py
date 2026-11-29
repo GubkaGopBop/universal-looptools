@@ -19,7 +19,7 @@ def load_fake():
         def append(self,f): self.callbacks.append(f)
         def prepend(self,f): self.callbacks.insert(0,f)
         def remove(self,f): self.callbacks.remove(f)
-    for n in ('VIEW3D_MT_edit_mesh_context_menu','VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu'):
+    for n in ('VIEW3D_MT_edit_mesh_context_menu','VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu','VIEW3D_MT_edit_curve_context_menu'):
         setattr(bpytypes,n,MenuHook())
     for n in ('BoolProperty','EnumProperty','FloatProperty','IntProperty','StringProperty','PointerProperty'):
         setattr(props,n,lambda **kw:kw)
@@ -61,13 +61,13 @@ class UniversalTests(unittest.TestCase):
     def clean(self):
         self.assertFalse(self.classes); self.assertFalse(self.bpy.app.translations.entries)
         self.assertFalse(hasattr(self.bpy.types.WindowManager,'universal_looptools_mesh'))
-        for n in ('VIEW3D_MT_edit_mesh_context_menu','VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu'): self.assertFalse(getattr(self.bpy.types,n).callbacks)
+        for n in ('VIEW3D_MT_edit_mesh_context_menu','VIEW3D_MT_edit_lattice','VIEW3D_MT_edit_lattice_context_menu','VIEW3D_MT_edit_curve_context_menu'): self.assertFalse(getattr(self.bpy.types,n).callbacks)
         for n in ('undo_post','redo_post','load_post'): self.assertFalse(getattr(self.bpy.app.handlers,n))
     def test_registration_cycle(self):
         for _ in range(2):
-            self.addon.register(); self.assertEqual(len(self.classes),19)
+            self.addon.register(); self.assertEqual(len(self.classes),24)
             self.assertEqual(len(self.bpy.app.translations.entries),2)
-            self.addon.register(); self.assertEqual(len(self.classes),19)
+            self.addon.register(); self.assertEqual(len(self.classes),24)
             self.addon.unregister();self.clean()
     def test_registration_rollback(self):
         reg=self.bpy.utils.register_class
@@ -94,9 +94,22 @@ class UniversalTests(unittest.TestCase):
         self.assertEqual(self.addon.lattice.LatticeToolBase.invoke(op, context, None), {'FINISHED'})
         self.assertEqual(calls, [context])
 
+    def test_curve_runs_wrap_without_crossing_gaps(self):
+        self.assertEqual(self.addon.curve.runs([True, False, False, True], True), [([3, 0], False)])
+        self.assertEqual(self.addon.curve.runs([True]*4, True), [([0, 1, 2, 3], True)])
+
+    def test_curve_straighten_and_space_keep_ends(self):
+        import numpy as np
+        p=np.array([[0.,0,0],[.1,1,0],[3,0,0]])
+        for tool in ('SPACE','STRAIGHTEN','RELAX'):
+            q=self.addon.curve.calculate(p,tool,False)
+            np.testing.assert_array_equal(q[[0,-1]],p[[0,-1]])
+        np.testing.assert_allclose(self.addon.curve.calculate(p,'STRAIGHTEN',False)[1],[1.5,0,0])
+        with self.assertRaises(ValueError):self.addon.curve.calculate(p,'STRAIGHTEN',True)
+
     def test_mode_routing(self):
         NS=types.SimpleNamespace
-        for typ,mode,expected in [('MESH','EDIT_MESH','MESH'),('LATTICE','EDIT_LATTICE','LATTICE'),('CURVE','EDIT_CURVE',None),('MESH','OBJECT',None)]:
+        for typ,mode,expected in [('MESH','EDIT_MESH','MESH'),('LATTICE','EDIT_LATTICE','LATTICE'),('CURVE','EDIT_CURVE','CURVE'),('MESH','OBJECT',None)]:
             ctx=NS(active_object=NS(type=typ,mode='OBJECT' if mode=='OBJECT' else 'EDIT'),mode=mode)
             self.assertEqual(self.addon.mode(ctx),expected)
         self.assertIsNone(self.addon.mode(NS(active_object=None)))
@@ -128,7 +141,7 @@ class UniversalTests(unittest.TestCase):
         for kind, ctxmode, expected in (
             ('MESH','EDIT_MESH',['bridge','circle','curve','flatten','gstretch','bridge','relax','space']),
             ('LATTICE','EDIT_LATTICE',['bridge','circle','curve','flatten','gstretch','loft','relax','space','straighten']),
-            ('CURVE','EDIT_CURVE',[]),('MESH','OBJECT',[])):
+            ('CURVE','EDIT_CURVE',['circle','flatten','relax','space','straighten']),('MESH','OBJECT',[])):
             ctx=N(active_object=N(type=kind,mode='OBJECT' if ctxmode=='OBJECT' else 'EDIT'),mode=ctxmode)
             ui=N(layout=Layout()); self.addon.context_menu(ui,ctx)
             self.assertEqual(menu.poll(ctx),bool(expected))
@@ -156,7 +169,7 @@ class UniversalTests(unittest.TestCase):
         self.addon.register(); self.addon.mesh.looptools_cache['x']={}; self.bpy.app.handlers.undo_post[0](None)
         self.assertFalse(self.addon.mesh.looptools_cache)
     def test_manifest(self):
-        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.0.2')
+        m=tomllib.loads((R/'blender_manifest.toml').read_text()); self.assertEqual(m['id'],'universal_looptools');self.assertEqual(m['version'],'1.1.0')
         self.assertEqual(m['schema_version'],'1.0.0')
         self.assertEqual(m['license'],['SPDX:GPL-3.0-or-later'])
         self.assertEqual(m['blender_version_max'],'5.4.0')
