@@ -6,18 +6,29 @@
 
 [English guide](README_EN.md) · [Русская инструкция](README_RU.md) · [Changes / Изменения](CHANGELOG.md) · [Credits / Авторы](CREDITS.md)
 
-Tools for shaping Mesh vertices and Lattice points in Blender. The context menu adapts to the active object; parameters remain available through F9. Interface and native tooltips follow Blender language preferences.
+Shape mesh vertices, lattice points and curve control points in Blender. The tool list adapts to the active object, and F9 opens the settings for the last operation. The interface and tooltips follow Blender's language preferences.
 
-Инструменты для редактирования Mesh и Lattice в Blender. Контекстное меню подстраивается под объект; параметры доступны через F9. Язык интерфейса и штатных подсказок определяется настройками Blender.
+Редактируйте вершины Mesh, точки решётки Lattice и контрольные точки Curve в Blender. Набор инструментов зависит от активного объекта, а F9 открывает параметры последней операции. Интерфейс и подсказки используют язык Blender.
 
-| Tool / Инструмент | Mesh | Lattice |
-|---|:---:|:---:|
-| Circle · Curve · Flatten | ✓ | ✓ |
-| Relax · Space | ✓ | ✓ |
-| Bridge · Loft · Gstretch | ✓ | ✓ |
-| Straighten | Gstretch | ✓ |
+## Demo / Демонстрация
 
-**Install / Установка:** [Download ZIP / Скачать ZIP](https://github.com/GubkaGopBop/universal-looptools/releases/latest) → Blender **Edit → Preferences → Add-ons → Install from Disk** → enable. Select Mesh or Lattice → Edit Mode → right-click → **Universal LoopTools**. / Выберите Mesh или Lattice → режим редактирования → ПКМ → **Universal LoopTools**.
+![Universal LoopTools in Blender, showing five tools across Mesh, Lattice and Curve / Пять инструментов Universal LoopTools для Mesh, Lattice и Curve в Blender](https://raw.githubusercontent.com/GubkaGopBop/universal-looptools/main/universal-looptools-demo.gif)
+
+Open **Universal LoopTools** in Edit Mode from the right-click menu or the **N → Edit** sidebar.
+
+В режиме редактирования откройте **Universal LoopTools** через меню ПКМ или боковую панель **N → Edit**.
+
+## Tools / Инструменты
+
+| Tool / Инструмент | Mesh | Lattice | Curve |
+|---|:---:|:---:|:---:|
+| Circle · Flatten · Relax · Space | ✓ | ✓ | ✓ |
+| Curve · Bridge · Loft · Gstretch | ✓ | ✓ | — |
+| Straighten | Gstretch | ✓ | ✓ |
+
+## Installation / Установка
+
+[Download ZIP / Скачать ZIP](https://github.com/GubkaGopBop/universal-looptools/releases/latest) → Blender **Edit → Preferences → Add-ons → Install from Disk** → enable the add-on / включите аддон.
 
 **Blender:** target 4.5.4 LTS–5.3.x. See [Actions](https://github.com/GubkaGopBop/universal-looptools/actions) for actual results; individual versions and platforms require separate verification. / Целевой диапазон 4.5.4 LTS–5.3.x; фактические результаты — в [Actions](https://github.com/GubkaGopBop/universal-looptools/actions).
 
